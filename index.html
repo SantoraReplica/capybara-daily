@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="robots" content="noindex">
+  <title>Shoulder physio: guided session</title>
+  <meta name="description" content="A guided session of Jory's six collarbone exercises, with voice, animation and timers.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="shell">
+
+    <section id="screen-intro" class="screen" aria-labelledby="intro-title">
+      <p class="eyebrow" id="intro-meta">Right collarbone</p>
+      <h1 id="intro-title" class="title">Shoulder physio</h1>
+      <p class="lede">Guided session. Press Start and a calm voice walks you through all six exercises, with a moving figure, a timer or rep count, and the limits for each.</p>
+
+      <h2 class="label">Before you start</h2>
+      <ol class="rules" id="rules"></ol>
+
+      <div class="actions actions-intro">
+        <button type="button" class="btn btn-primary btn-big" id="btn-start">Start</button>
+        <button type="button" class="btn btn-quiet" data-action="mute" aria-pressed="false">Voice on</button>
+      </div>
+      <p class="note" id="voice-note">The voice reads these rules once, then guides each exercise. Every cue is also shown on screen.</p>
+      <p class="note">No sound? Turn the volume up. On iPhone, check the silent switch and Focus mode, then tap Start again.</p>
+
+      <h2 class="label">The plan</h2>
+      <ul class="plan" id="plan-list"></ul>
+      <p class="source">Plan from Jory, Body Tune Up, 24 Nov 2026</p>
+    </section>
+
+    <section id="screen-run" class="screen" hidden aria-live="off">
+      <p class="eyebrow" id="run-meta"></p>
+      <div class="chips" id="chips" role="group" aria-label="Jump to exercise"></div>
+
+      <div id="figure-wrap" class="figure-wrap">
+        <div id="clips" class="clips" aria-hidden="true"></div>
+        <svg id="figure" viewBox="0 0 320 215" role="img" aria-label=""></svg>
+      </div>
+
+      <div id="run-text" class="run-text">
+        <h1 class="title title-run" id="run-name"></h1>
+        <p class="dose" id="run-dose"></p>
+        <p class="label step-label" id="run-label"></p>
+        <div class="big" id="run-big" aria-live="polite"></div>
+        <p class="sub" id="run-sub"></p>
+        <div class="progress" id="progress"><div class="progress-fill" id="progress-fill"></div></div>
+        <p class="say" id="run-say"></p>
+        <p class="keep"><span class="label">Keep in mind</span> <span id="run-keep"></span></p>
+      </div>
+
+      <div class="actions actions-run">
+        <button type="button" class="btn btn-quiet" id="btn-back">Back</button>
+        <button type="button" class="btn btn-primary" id="btn-pause" aria-pressed="false">Pause</button>
+        <button type="button" class="btn btn-quiet" id="btn-next">Next</button>
+      </div>
+      <div class="actions actions-minor">
+        <button type="button" class="btn btn-text" data-action="mute" aria-pressed="false">Voice on</button>
+        <button type="button" class="btn btn-text" id="btn-end">End session</button>
+      </div>
+      <p class="note" id="fallback-note" hidden>The recorded voice could not play here, so the device voice is reading the cues instead.</p>
+    </section>
+
+    <section id="screen-done" class="screen" hidden aria-labelledby="done-title">
+      <p class="eyebrow">All 6 exercises</p>
+      <h1 id="done-title" class="title">Session done. Well done.</h1>
+      <p class="lede">The rib breathing counts as today's breathwork.</p>
+      <ul class="plan plan-done" id="done-list"></ul>
+      <p class="note">Sharp new pain, numbness, swelling or fever: contact Jory or a doctor.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-quiet" id="btn-restart">Back to start</button>
+      </div>
+      <p class="source">Plan from Jory, Body Tune Up, 24 Nov 2026</p>
+    </section>
+
+  </main>
+  <noscript><p class="note shell">This session needs JavaScript to run.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
