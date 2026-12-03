@@ -109,7 +109,7 @@ export function figureSVG(s, time, lead) {
       + `<ellipse cx="115" cy="170" rx="30" ry="${f1(9 + 7 * b)}" class="fig-soft" stroke-width="2"/>`
       + (arms ? ln(68, 176, 68, 98, "fig-arm", 6) : ln(68, 176, 94, 186, "fig-ink", 4) + ln(94, 186, 112, 160 - 7 * b, "fig-ink", 4))
       + head(46, 172)
-      + (arms ? lbl(80, 100, "toward the ceiling, no higher than shoulder", "start") : lbl(115, 140, "ribs push outward", "middle"))
+      + (arms ? lbl(80, 100, "toward the ceiling, no higher than shoulder width", "start") : lbl(115, 140, "ribs push outward", "middle"))
       + `<circle cx="262" cy="62" r="${f1(14 + 16 * b)}" class="fig-soft" stroke-width="1.5"/>`
       + (phase ? `<text x="262" y="66" class="fig-phase" text-anchor="middle">${phase}</text>` : "");
   }

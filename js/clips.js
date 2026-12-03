@@ -82,8 +82,20 @@ export function createClips(box) {
     Object.values(els).forEach(playEl);
   }
 
+  function hideVideo() {
+    wrap.classList.remove("has-video");
+    Object.values(els).forEach((v) => {
+      v.classList.remove("is-on");
+      v.setAttribute("aria-hidden", "true");
+      try { v.pause(); } catch (err) { void err; }
+    });
+    current = null;
+  }
+
   function show(seg) {
     if (failed) return;
+    // Don't show the hands-on-ribs loop during the optional arms step.
+    if (seg.anim === "breathArms") { hideVideo(); return; }
     const key = clipKey(seg);
     const next = els[key];
     if (!next) { showFallback(); return; }

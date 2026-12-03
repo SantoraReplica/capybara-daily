@@ -251,10 +251,16 @@ function renderFrame() {
   if (Number.isFinite(dur)) { bar.hidden = false; $("progress-fill").style.transform = `scaleX(${Math.min(1, t / dur)})`; }
   else bar.hidden = true;
 }
+function weekSinceAccident() {
+  // Week 1 starts on the accident date, 5 Nov 2026 (Asia/Bangkok).
+  const start = Date.UTC(2026, 10, 5);
+  const days = Math.floor((Date.now() - start) / 86400000);
+  return Math.min(12, Math.max(1, Math.floor(days / 7) + 1));
+}
 function renderIntro() {
   let sum = speechSecs(SAFETY_SAY);
   PLAN.forEach((e) => e.segs.forEach((s) => { sum += s.kind === "open" ? 60 : segDuration(s); }));
-  $("intro-meta").textContent = `Right collarbone  ·  Week 3 of about 12  ·  6 exercises  ·  About ${Math.round(sum / 60)} min`;
+  $("intro-meta").textContent = `Right collarbone  ·  Week ${weekSinceAccident()} of about 12  ·  6 exercises  ·  About ${Math.round(sum / 60)} min`;
   $("rules").innerHTML = RULES.map((r, i) => `<li><span class="rule-n">${i + 1}</span><span>${r}</span></li>`).join("");
   $("plan-list").innerHTML = PLAN.map((e) => `<li><span class="plan-dose">${e.dose}</span><span class="plan-name">${e.name}</span><span class="plan-how">${e.how} ${e.freq}.</span></li>`).join("");
   $("done-list").innerHTML = PLAN.map((e) => `<li><span class="plan-name">${e.name}</span><span class="plan-how">${e.dose}  ·  ${e.freq}</span></li>`).join("");

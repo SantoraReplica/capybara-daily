@@ -4,7 +4,7 @@ export const EXHALE = 6;
 
 export const PLAN = [
   {
-    name: "Pendulum swings", short: "Pendulum", dose: "30 s each way", freq: "As often as you like, about 5 times a day",
+    name: "Pendulum swings", short: "Pendulum", dose: "30 s each way", freq: "About 5 times a day (up to 10, or as many as you want)",
     how: "Lean forward, let the right arm hang loose and swing it in small circles: 30 seconds one direction, 30 seconds the other.",
     keep: "Let the right arm hang loose. Small circles.",
     segs: [
@@ -15,10 +15,10 @@ export const PLAN = [
   },
   {
     name: "Stick raises", short: "Stick raises", dose: "1 set of 8", freq: "Twice a day",
-    how: "Hold a stick or umbrella with both hands; the left arm does most of the lifting. Never higher than shoulder height. Stop if tired.",
-    keep: "Never higher than shoulder height. Stop if you get tired.",
+    how: "Hold a stick or umbrella with both hands; the left arm does most of the lifting. Straighten your back. Never higher than shoulder height. Stop if tired.",
+    keep: "Straighten your back. Never higher than shoulder height. Stop if you get tired.",
     segs: [
-      { kind: "setup", anim: "stick", label: "Get into position", say: "Stick raises. Hold a stick or an umbrella with both hands. Your left arm does most of the work. Never lift higher than shoulder height." },
+      { kind: "setup", anim: "stick", label: "Get into position", say: "Stick raises. Hold a stick or an umbrella with both hands. Straighten your back. Your left arm does most of the work. Never lift higher than shoulder height." },
       { kind: "reps", anim: "stick", label: "Lift slowly, then lower", reps: 8, spr: 6, say: "Eight slow reps. Lift with the left arm leading, then lower. Stop if you get tired." },
     ],
   },
@@ -32,12 +32,12 @@ export const PLAN = [
     ],
   },
   {
-    name: "Wall spider walk", short: "Wall walk", dose: "A few slow walks", freq: "Daily",
+    name: "Wall spider walk", short: "Wall walk", dose: "To just above shoulder height, then stop", freq: "Once or twice a day",
     how: "Walk the fingers up the wall to just a little higher than the shoulder, then stop, even if you could go further. Don’t push.",
     keep: "Stop just above shoulder height, even if you could go higher.",
     segs: [
       { kind: "setup", anim: "wall", label: "Get into position", say: "Wall spider walk. Stand at the wall, and put the fingers of your right hand on it." },
-      { kind: "open", anim: "wall", label: "A few slow walks, up and down", say: "Walk your fingers slowly up the wall, to just a little higher than your shoulder. Then stop, even if you could go further. Don't push. Walk back down. Tap Next when you're done." },
+      { kind: "open", anim: "wall", label: "Walk up and down, then stop", say: "Walk your fingers slowly up the wall, to just a little higher than your shoulder. Then stop, even if you could go further. Don't push. Walk back down. Tap Next when you're done." },
     ],
   },
   {
@@ -51,25 +51,26 @@ export const PLAN = [
     ],
   },
   {
-    name: "Rib breathing", short: "Rib breathing", dose: "About 2 min", freq: "Daily cool-down; counts as breathwork",
-    how: "Lie on the back, knees bent, hands on the lower ribs. Breathe into the fingertips and wrists so the ribs push outward. Optional: arms toward the ceiling, no higher than shoulder height, for 2 breaths.",
-    keep: "This counts as today’s breathwork.",
+    name: "Rib breathing", short: "Rib breathing", dose: "A few slow breaths", freq: "Whenever you want",
+    how: "Lie on the back, knees bent, hands on the lower ribs. Breathe into the fingertips and wrists so the ribs push outward. Optional: both arms to the ceiling, no higher than shoulder width, for 2 breaths.",
+    keep: "Whenever you want.",
     segs: [
-      { kind: "setup", anim: "breath", label: "Lie down", say: "Rib breathing, to cool down. Lie on your back with your knees bent, and put your hands on your lower ribs." },
+      { kind: "setup", anim: "breath", label: "Lie down", say: "Rib breathing. Lie on your back with your knees bent, and put your hands on your lower ribs." },
       { kind: "breath", anim: "breath", label: "Breathe into your ribs", cycles: 9, say: "Breathe into your fingertips and wrists, so your ribs push outward." },
-      { kind: "breath", anim: "breathArms", label: "Optional: arms toward the ceiling", cycles: 2, say: "Optional. Raise your arms toward the ceiling, no higher than shoulder height, for two breaths. Or tap Next to finish." },
+      { kind: "breath", anim: "breathArms", label: "Optional: both arms to the ceiling", cycles: 2, say: "Optional. Take both arms to the ceiling, no higher than shoulder width, for two breaths. Or tap Next to finish." },
     ],
   },
 ];
 
 export const RULES = [
-  "A little pressure is fine. Sharp pain is not: stop.",
+  "A little pressure is fine.",
   "Nothing above shoulder height until Jory clears it (week 4–5).",
-  "Keep the support on otherwise, and sleep in it until week 4.",
-  "Sharp new pain, numbness, swelling or fever: contact Jory or a doctor.",
+  "First 3 weeks keep the support on; sleep in it for the first 4 weeks.",
+  "If the shoulder gets tired, back off and rest.",
+  "Coach safety note: sharp pain is not — stop. Sharp new pain, numbness, swelling or fever: contact Jory or a doctor.",
 ];
-export const SAFETY_SAY = "Before we start. A little pressure is fine. Sharp pain is not, so stop. Nothing above shoulder height until Jory clears it. Keep your support on otherwise, and sleep in it until week four. If you get sharp new pain, numbness, swelling or fever, contact Jory or a doctor.";
-export const DONE_SAY = "Well done. That's the session finished. The rib breathing counts as today's breathwork.";
+export const SAFETY_SAY = "Before we start. A little pressure is fine. Nothing above shoulder height until Jory clears it. First 3 weeks keep the support on; sleep in it for the first 4 weeks. If the shoulder gets tired, back off and rest. Coach safety note: sharp pain is not, so stop. If you get sharp new pain, numbness, swelling or fever, contact Jory or a doctor.";
+export const DONE_SAY = "Well done. That's the session finished.";
 
 // Recorded clips (Kristen, ElevenLabs) in /audio/<key>.mp3, one per exercise step.
 export const SEG_CLIP = [["p0", "p1", "p2"], ["s0", "s1"], ["r0", "r1"], ["w0", "w1"], ["b0", "b1", "b2"], ["br0", "br1", "br2"]];
@@ -77,12 +78,19 @@ export const SEG_CLIP = [["p0", "p1", "p2"], ["s0", "s1"], ["r0", "r1"], ["w0", 
 // Clip lengths in seconds (measured with ffprobe). Used to time each step around the voice.
 export const CLIP_SECS = {"b0": 10.68, "b1": 3.87, "b2": 4.21, "bin": 1.31, "bout": 1.65, "br0": 8.12, "br1": 5.15, "br2": 9.87, "carry": 1.23, "done": 6.11, "in": 0.84, "n1": 0.84, "n10": 0.76, "n15": 4.13, "n2": 0.84, "n20": 0.99, "n3": 0.91, "n4": 0.99, "n5": 0.99, "n6": 0.99, "n7": 0.99, "n8": 1.88, "next": 1.96, "out": 0.91, "p0": 5.56, "p1": 6.03, "p2": 4.21, "r0": 10.68, "r1": 7.63, "s0": 11.08, "s1": 7.71, "safety": 21.71, "ten": 1.57, "w0": 6.35, "w1": 13.87};
 
-// Every spoken line maps to a clip. Lines without a clip fall back to the device voice.
+// Spoken lines whose recorded clip still matches the on-screen text.
+// Changed lines are left unmapped and fall back to the device voice.
 export const SAY_CLIP = {
-  [SAFETY_SAY]: "safety", [DONE_SAY]: "done",
   "1": "n1", "2": "n2", "3": "n3", "4": "n4", "5": "n5", "6": "n6", "7": "n7", "8. Last one.": "n8",
   "10": "n10", "15. Up to 5 more, if it feels comfortable.": "n15", "20": "n20",
   "Breathe in": "bin", "And out": "bout", "In": "in", "Out": "out",
   "Ten seconds.": "ten", "Carry on.": "carry", "Good. Next: ": "next",
 };
-PLAN.forEach((e, i) => e.segs.forEach((s, j) => { SAY_CLIP[s.say] = SEG_CLIP[i][j]; }));
+
+// Keys whose mp3 no longer matches the new wording (disabled; device voice is used instead).
+export const DISABLED_CLIPS = ["safety", "done", "s0", "br0", "br2"];
+
+PLAN.forEach((e, i) => e.segs.forEach((s, j) => {
+  const k = SEG_CLIP[i][j];
+  if (!DISABLED_CLIPS.includes(k)) SAY_CLIP[s.say] = k;
+}));
