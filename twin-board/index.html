@@ -151,6 +151,7 @@ a{color:#fff;text-decoration-color:var(--hot)}
 .pin{border-radius:0}.pin img{border-radius:0}
 #dock .btn{letter-spacing:.1em;padding:15px 4px;white-space:nowrap;flex:1;text-align:center}
 #shopg .pin{margin:0}
+#shopg .pin img{aspect-ratio:3/4;object-fit:contain;background:#fff;width:100%}
 </style></head><body>
 <div id="top"><h1><small>BPNP / made to measure</small>Design board</h1><div class="tabs" id="tabs"></div><button class="ib" id="info" title="What she makes">?</button></div>
 <div id="steps"></div>
@@ -162,7 +163,7 @@ a{color:#fff;text-decoration-color:var(--hot)}
 <div id="dock"></div>
 <div id="toast"></div>
 
-<dialog id="dShop"><b>Elena makes</b><div class="mut" style="margin:6px 0 10px">Tap anything that catches you. It lands on your board. Use it to see what is possible, then push it further.</div><div id="shopc" style="display:flex;gap:6px;overflow:auto;margin-bottom:10px"></div><div id="shopg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:52vh;overflow:auto"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="shX">Close</button></div></dialog>
+<dialog id="dShop"><b>Elena</b><div class="mut" style="margin:6px 0 10px" id="shopt"></div><div id="shopm" style="display:flex;gap:18px;margin-bottom:12px"></div><div id="shopc" style="display:flex;gap:6px;overflow:auto;margin-bottom:10px"></div><div id="shopg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:52vh;overflow:auto"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="shX">Close</button></div></dialog>
 <dialog id="dAdd"><b>Add a picture</b>
 <div class="row" style="margin:12px 0 2px"><a class="btn" id="aPin" href="https://www.pinterest.com/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Open Pinterest</a><button class="btn ghost" id="aPaste">Paste link</button></div>
 <div class="mut" style="font-size:12px">In Pinterest: tap a pin, Share, Copy link. Come back here and tap Paste link.</div>
@@ -431,14 +432,34 @@ document.addEventListener('paste',e=>{if(/INPUT|TEXTAREA/.test((e.target.tagName
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();takeIn(e.dataTransfer)});
 
-let shopItems=null,shopCat='Everyday';
+const IDEAS=[
+['Hero cape-coat','Long open kimono cut with a hood and tall collar, in black or indigo cotton.'],
+['Mage robe','Wide-sleeve linen robe, deep hood, rope belt.'],
+['Uniform remix','Collared shirt-kimono with pleated skirt-pants, all navy.'],
+['Shadow set','Hooded long top and drop-crotch pants, black with one bright lining.'],
+['Patchwork armour','Short kimono vest in two tie-dye panels, like plates.'],
+['Cloud-sleeve haori','Cropped-length kimono jacket with extra-long sleeves.'],
+['Wanderer cloak','Hooded wrap cardigan with an uneven hem and a shoulder tie.'],
+['Cat-ear hoodie','Relaxed cotton hoodie with ears sewn into the hood.'],
+['Obi belt','Wide contrast sash to turn any kimono into a costume.'],
+['Twin set','Same pattern for both of you, one colour each.'],
+['Flip jacket','Reversible kimono jacket, calm print outside, loud inside.'],
+['Big-pocket pants','Wide drop-crotch pants with oversized pockets for gear.']];
+let shopItems=null,shopCat='Everyday',shopMode='made';
 const FANCY=/gown|evening|wedding|cocktail|bridal|satin|sequin/i,MENS=/(^|[^a-z])(men|mens|man|male)([^a-z]|$)/i;
 const shopOK=p=>{const g=(p.g||'').split('|');return !FANCY.test(p.t)&&!(g.includes('for-men')&&!g.includes('for-women'))};
 const shopRank=p=>{const g=p.g||'';return (/streetwear|hoodie/.test(g)?0:/kimono/i.test(p.k)?1:2)};
 const shopCatOf=p=>p.k||'Other';
 const EVERY=c=>!/dress|accessor|jewel|ring|earring|bracelet|necklace/i.test(c);
 async function openShop(){$('dShop').showModal();if(!shopItems){$('shopg').innerHTML='<div class="mut">Loading...</div>';try{shopItems=(await (await fetch('/api/shop')).json()).items||[]}catch(e){shopItems=[]}}shopDraw()}
-function shopDraw(){const g=$('shopg'),vis=shopItems.filter(shopOK),cats=['Everyday',...new Set(vis.map(shopCatOf))];
+function shopDraw(){const g=$('shopg');
+ $('shopm').innerHTML=[['made','Elena made'],['ideas','Could make']].map(([k,l])=>`<span data-sm="${k}" style="font:800 15px var(--sans);letter-spacing:-.02em;cursor:pointer;color:${shopMode==k?'#fff':'#5d5b55'}">${shopMode==k?'<i style="display:inline-block;width:5px;height:5px;background:#ff6a13;margin-right:7px;vertical-align:middle"></i>':''}${l}</span>`).join('');
+ $('shopm').querySelectorAll('[data-sm]').forEach(e=>e.onclick=()=>{shopMode=e.dataset.sm;shopDraw()});
+ if(shopMode=='ideas'){$('shopt').textContent="Ideas built from her real cuts and fabrics. Tap one to put it on your board, then change it. They are our ideas, Elena decides what is possible.";$('shopc').innerHTML='';
+  g.style.display='block';g.innerHTML=IDEAS.map(([t,d],n)=>`<div data-id="${n}" style="border-top:1px solid #1f1f22;padding:12px 0;cursor:pointer"><div style="font:900 20px/1 var(--sans);letter-spacing:-.04em;color:#fff">${esc(t)}</div><div class="mut" style="margin-top:4px">${esc(d)}</div></div>`).join('');
+  g.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>{const [t,d]=IDEAS[+e.dataset.id];$('dShop').close();addItem({type:'note',text:t+': '+d,tags:['Idea'],w:190});toast('Added '+t)});return}
+ $('shopt').textContent='What she has made. Tap anything that catches you, then push it further.';g.style.display='grid';
+ const vis=shopItems.filter(shopOK),cats=['Everyday',...new Set(vis.map(shopCatOf))];
  $('shopc').innerHTML=cats.map(c=>`<span class="chip ${c==shopCat?'on':''}" data-sc="${esc(c)}" style="white-space:nowrap">${esc(c)}</span>`).join('');
  $('shopc').querySelectorAll('[data-sc]').forEach(e=>e.onclick=()=>{shopCat=e.dataset.sc;shopDraw()});
  const inCat=p=>shopCat=='Everyday'||shopCatOf(p)==shopCat;
