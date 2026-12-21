@@ -1,5 +1,5 @@
 // Hand-checked allowlist: every piece and the exact photo were reviewed by eye for a kids' board.
-const ALLOW={'mizuki-kimono':0,'yoga-pants':2,'jungle-kimono':0,'linen-kimono':4,'kimono-eclipse':3,'rayon-hiroko-kimono':5,'linen-yoga-pants':0,'priyam-pants':0,'natural-fabric-elegant-kimono-handmade-slow-fashion-tie-dye':0};
+const ALLOW={'mizuki-kimono':0,'yoga-pants':2,'jungle-kimono':0,'linen-kimono':4,'rayon-hiroko-kimono':5,'linen-yoga-pants':0,'priyam-pants':0,'natural-fabric-elegant-kimono-handmade-slow-fashion-tie-dye':0};
 module.exports=async(req,res)=>{
   try{
     const r=await fetch('https://www.bestplan-noplan.com/products.json?limit=250',{headers:{'user-agent':'Mozilla/5.0 Chrome/120','accept':'application/json'}});
