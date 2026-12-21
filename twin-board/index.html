@@ -415,6 +415,16 @@ async function pasteLink(quiet){try{const t=(await navigator.clipboard.readText(
 $('aPaste').onclick=()=>pasteLink(false);
 $('aPin').onclick=()=>{window._wp=1};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window._wp){window._wp=0;if(step==2&&!$('dAdd').open){$('aurl').value='';$('afile').value='';$('ast').textContent='';pend=null;$('dAdd').showModal();pasteLink(true)}}});
+
+async function takeIn(dt){if(cur=='together'||step!=2||busy)return false;
+ const f=[...(dt.files||[])].find(x=>/^image\//.test(x.type));
+ if(f){toast('Adding...');try{addItem({type:'img',src:await upload(await shrink(f,1000))})}catch(e){toast('Upload failed. Try again.')}return true}
+ const t=((dt.getData&&(dt.getData('text/uri-list')||dt.getData('text/plain')))||'').trim().split(/\s/)[0];
+ if(/^https?:\/\//.test(t)){$('aurl').value=t;$('afile').value='';$('ast').textContent='';pend=null;$('dAdd').open||$('dAdd').showModal();$('aurl').dispatchEvent(new Event('input'));return true}
+ return false}
+document.addEventListener('paste',e=>{if(/INPUT|TEXTAREA/.test((e.target.tagName||'')))return;if(e.clipboardData&&takeIn(e.clipboardData))e.preventDefault()});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();takeIn(e.dataTransfer)});
 $('aX').onclick=()=>$('dAdd').close();
 $('aOK').onclick=()=>{if(!pend){$('ast').textContent='Paste a link or add a photo first.';return}$('dAdd').close();addItem({type:'img',src:pend})};
 const me=document.createElement('input');me.type='file';me.accept='image/*';
