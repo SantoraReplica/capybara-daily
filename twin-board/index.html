@@ -148,6 +148,9 @@ a{color:#fff;text-decoration-color:var(--hot)}
 .it img{border:0}
 .btn,.btn.ghost{box-shadow:none;text-transform:uppercase;border-radius:0}
 .btn:active{opacity:.6;transform:none}
+.pin{border-radius:0}.pin img{border-radius:0}
+#dock .btn{letter-spacing:.1em;padding:15px 4px;white-space:nowrap;flex:1;text-align:center}
+#shopg .pin{margin:0}
 </style></head><body>
 <div id="top"><h1><small>BPNP / made to measure</small>Design board</h1><div class="tabs" id="tabs"></div><button class="ib" id="info" title="What she makes">?</button></div>
 <div id="steps"></div>
@@ -159,6 +162,7 @@ a{color:#fff;text-decoration-color:var(--hot)}
 <div id="dock"></div>
 <div id="toast"></div>
 
+<dialog id="dShop"><b>Elena makes</b><div class="mut" style="margin:6px 0 10px">Tap anything that catches you. It lands on your board. Use it to see what is possible, then push it further.</div><div id="shopg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:56vh;overflow:auto"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="shX">Close</button></div></dialog>
 <dialog id="dAdd"><b>Add a picture</b>
 <div class="row" style="margin:12px 0 2px"><a class="btn" id="aPin" href="https://www.pinterest.com/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Open Pinterest</a><button class="btn ghost" id="aPaste">Paste link</button></div>
 <div class="mut" style="font-size:12px">In Pinterest: tap a pin, Share, Copy link. Come back here and tap Paste link.</div>
@@ -222,7 +226,7 @@ function chrome(){
  $('steps').innerHTML=STEPS.map((s,i)=>`<button class="st ${step==i+1?'on':''}" data-s="${i+1}"><b>${s[0]}</b>${s[1]}</button>`).join('');
  let d='';
  if(cur=='together')d='<div class="mut" style="flex:1;align-self:center">Everything marked Love, from both boards.</div>';
- else if(step==2)d=`<button class="btn ghost big" data-a="pic">+ Picture</button><button class="btn ghost big" data-a="note">+ Note</button><button class="btn ghost big" data-a="col">+ Colour</button>`;
+ else if(step==2)d=`<button class="btn ghost big" data-a="pic">+ Picture</button><button class="btn ghost big" data-a="note">+ Note</button><button class="btn ghost big" data-a="col">+ Colour</button><button class="btn ghost big" data-a="shop">Shop</button>`;
  else if(step==5)d=`<button class="btn big" data-a="sheet">Make tailor sheet</button>`;
  else if(step==1)d=`<button class="btn big" data-a="me">Add or change my photo</button>`;
  else if(step==4)d=`<button class="btn ghost big" data-s="2">Back to play</button>`;
@@ -236,6 +240,7 @@ document.addEventListener('click',e=>{
 });
 $('info').onclick=()=>$('dInfo').showModal();$('iX').onclick=()=>$('dInfo').close();
 function act(a){
+ if(a=='shop'){openShop();return}
  if(a=='pic'){$('aurl').value='';$('afile').value='';$('ast').textContent='';pend=null;$('dAdd').showModal()}
  if(a=='note'){editing=null;$('ntx').value='';$('dNote').showModal()}
  if(a=='col'){editing=null;$('dCol').showModal()}
@@ -333,7 +338,7 @@ function elFor(i){
  if(sel==i.id)d.insertAdjacentHTML('beforeend','<div class="hd" data-h="1">⤡</div>');
  return d;
 }
-function draw(){world.innerHTML='';$('stage').querySelector('.empty')?.remove();if(!live().filter(i=>i.id!='me').length)$('stage').insertAdjacentHTML('beforeend','<div class="empty">Start your look.<small>Add a picture, a note or a colour</small></div>');live().filter(i=>i.type!='me'&&i.id!='me').sort((a,b)=>(a.z||0)-(b.z||0)).forEach(i=>{zmax=Math.max(zmax,i.z||0);world.appendChild(elFor(i))});tf();menu()}
+function draw(){world.innerHTML='';$('stage').querySelector('.empty')?.remove();if(!live().filter(i=>i.id!='me').length)$('stage').insertAdjacentHTML('beforeend','<div class="empty">Start your look.<small>Tap Shop to see what Elena makes. Then add your own</small></div>');live().filter(i=>i.type!='me'&&i.id!='me').sort((a,b)=>(a.z||0)-(b.z||0)).forEach(i=>{zmax=Math.max(zmax,i.z||0);world.appendChild(elFor(i))});tf();menu()}
 function menu(){
  const m=$('menu');const i=sel&&boards[cur].get(sel);if(!i||i.d){m.style.display='none';return}
  const TY=['Hero','Magic','Uniform remix','Fantasy','Street','Cape','Armour-ish','Top','Dress','Skirt','Trousers','Kimono','Jacket'],FB=['Cotton','Linen','Silk','Cotton silk','Hemp','Viscose','Jersey'];
@@ -399,7 +404,7 @@ let pend=null,editing=null,newId=null;let AC;function blip(){try{AC=AC||new (win
 function center(){const v=view[cur],r=vp.getBoundingClientRect();return {x:(r.width/2-v.x)/v.z+(Math.random()*40-20),y:(r.height/2-v.y)/v.z+(Math.random()*40-20)}}
 function addItem(o){const c=center(),w=o.w||170;blip();newId=null;const i=Object.assign({id:rndc(10),x:c.x-w/2,y:c.y-w/2,w,r:Math.round(Math.random()*8-4),z:++zmax,rt:0},o);boards[cur].set(i.id,i);sel=i.id;newId=i.id;touch(cur,i);draw()}
 const SOC=h=>/(^|\.)pinterest\.[a-z.]+$/.test(h)||h==='pin.it'||/(^|\.)instagram\.com$/.test(h)||/(^|\.)bestplan-noplan\.com$/.test(h);
-const PX=u=>{try{const h=new URL(u).hostname;return /pinimg\.com$|cdninstagram\.com$|fbcdn\.net$/.test(h)?'/api/img?u='+encodeURIComponent(u):u}catch(e){return u}};
+const PX=u=>{try{const h=new URL(u).hostname;return /pinimg\.com$|cdninstagram\.com$|fbcdn\.net$|shopify\.com$|bestplan-noplan\.com$/.test(h)?'/api/img?u='+encodeURIComponent(u):u}catch(e){return u}};
 let tm;$('aurl').oninput=()=>{clearTimeout(tm);tm=setTimeout(async()=>{
  const v=$('aurl').value.trim();pend=null;$('ast').textContent='';if(!v)return;let h='';try{h=new URL(v).hostname}catch(e){return}
  if(SOC(h)){$('ast').textContent='Getting the picture...';
@@ -425,6 +430,13 @@ async function takeIn(dt){if(cur=='together'||step!=2||busy)return false;
 document.addEventListener('paste',e=>{if(/INPUT|TEXTAREA/.test((e.target.tagName||'')))return;if(e.clipboardData&&takeIn(e.clipboardData))e.preventDefault()});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();takeIn(e.dataTransfer)});
+
+let shopItems=null;
+async function openShop(){const g=$('shopg');$('dShop').showModal();if(!shopItems){g.innerHTML='<div class="mut">Loading...</div>';try{shopItems=(await (await fetch('/api/shop')).json()).items||[]}catch(e){shopItems=[]}}
+ g.innerHTML=shopItems.length?shopItems.map((p,n)=>`<div class="pin" data-sp="${n}" style="cursor:pointer"><img src="${esc(PX(p.i))}" loading="lazy"><div class="m">${esc(p.t)}</div></div>`).join(''):'<div class="mut">Could not load her shop right now. Open the ? to visit her site.</div>';
+ g.querySelectorAll('[data-sp]').forEach(e=>e.onclick=()=>{const p=shopItems[+e.dataset.sp];$('dShop').close();addItem({type:'img',src:PX(p.i),tags:["Elena's shop"],t:p.t});toast('Added '+p.t)})}
+$('shX').onclick=()=>$('dShop').close();
+setTimeout(()=>{if(cur!='together'&&step==2&&!live().length&&!localStorage.getItem('tb2.shop.'+B)){localStorage.setItem('tb2.shop.'+B,'1');openShop()}},900);
 $('aX').onclick=()=>$('dAdd').close();
 $('aOK').onclick=()=>{if(!pend){$('ast').textContent='Paste a link or add a photo first.';return}$('dAdd').close();addItem({type:'img',src:pend})};
 const me=document.createElement('input');me.type='file';me.accept='image/*';

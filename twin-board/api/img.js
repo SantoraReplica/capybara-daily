@@ -1,4 +1,4 @@
-const OK=h=>/(^|\.)pinimg\.com$/.test(h)||/(^|\.)cdninstagram\.com$/.test(h)||/(^|\.)fbcdn\.net$/.test(h);
+const OK=h=>/(^|\.)pinimg\.com$/.test(h)||/(^|\.)cdninstagram\.com$/.test(h)||/(^|\.)fbcdn\.net$/.test(h)||/(^|\.)shopify\.com$/.test(h)||/(^|\.)bestplan-noplan\.com$/.test(h);
 module.exports=async(req,res)=>{
   try{
     const u=new URL(String(req.query.u||''));
