@@ -433,7 +433,8 @@ document.addEventListener('drop',e=>{e.preventDefault();takeIn(e.dataTransfer)})
 
 let shopItems=null,shopCat='Everyday';
 const FANCY=/gown|evening|wedding|cocktail|bridal|satin|sequin/i,MENS=/(^|[^a-z])(men|mens|man|male)([^a-z]|$)/i;
-const shopOK=p=>!FANCY.test(p.t)&&!(MENS.test(p.t)&&!/wom/i.test(p.t))&&!(/(^|\|)(men|mens)(\||$)/.test(p.g||'')&&!/wom/.test(p.g||''));
+const shopOK=p=>{const g=(p.g||'').split('|');return !FANCY.test(p.t)&&!(g.includes('for-men')&&!g.includes('for-women'))};
+const shopRank=p=>{const g=p.g||'';return (/streetwear|hoodie/.test(g)?0:/kimono/i.test(p.k)?1:2)};
 const shopCatOf=p=>p.k||'Other';
 const EVERY=c=>!/dress|accessor|jewel|ring|earring|bracelet|necklace/i.test(c);
 async function openShop(){$('dShop').showModal();if(!shopItems){$('shopg').innerHTML='<div class="mut">Loading...</div>';try{shopItems=(await (await fetch('/api/shop')).json()).items||[]}catch(e){shopItems=[]}}shopDraw()}
@@ -441,7 +442,7 @@ function shopDraw(){const g=$('shopg'),vis=shopItems.filter(shopOK),cats=['Every
  $('shopc').innerHTML=cats.map(c=>`<span class="chip ${c==shopCat?'on':''}" data-sc="${esc(c)}" style="white-space:nowrap">${esc(c)}</span>`).join('');
  $('shopc').querySelectorAll('[data-sc]').forEach(e=>e.onclick=()=>{shopCat=e.dataset.sc;shopDraw()});
  const inCat=p=>shopCat=='All'||(shopCat=='Everyday'&&EVERY(shopCatOf(p)))||(shopCat=='Dresses'&&/dress/i.test(shopCatOf(p)))||(shopCat=='Jewellery'&&/accessor|jewel/i.test(shopCatOf(p)));
- const list=shopItems.map((p,n)=>[p,n]).filter(([p])=>shopOK(p)&&inCat(p));
+ const list=shopItems.map((p,n)=>[p,n]).filter(([p])=>shopOK(p)&&inCat(p)).sort((x,y)=>shopRank(x[0])-shopRank(y[0]));
  g.innerHTML=list.length?list.map(([p,n])=>`<div class="pin" data-sp="${n}" style="cursor:pointer"><img src="${esc(PX(p.i))}" loading="lazy"><div class="m">${esc(p.t)}</div></div>`).join(''):'<div class="mut">Could not load her shop right now. Open the ? to visit her site.</div>';
  g.querySelectorAll('[data-sp]').forEach(e=>e.onclick=()=>{const p=shopItems[+e.dataset.sp];$('dShop').close();addItem({type:'img',src:PX(p.i),tags:["Elena's shop"],t:p.t});toast('Added '+p.t)})}
 $('shX').onclick=()=>$('dShop').close();
