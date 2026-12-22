@@ -1,1 +1,0 @@
-Design board for the twins and their tailor. Static page plus four small API routes on Vercel (project design-board-twins). Data lives in a private Vercel Blob store, keyed by an unguessable board code in the link.

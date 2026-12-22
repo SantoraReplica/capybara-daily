@@ -1,5 +1,5 @@
 const {get,put}=require('@vercel/blob');
-const OKB=/^[a-z0-9]{12,40}$/, OKN=/^(ava|ninja)$/;
+const OKB=/^[a-z0-9]{12,40}$/, OKN=/^p[12]$/;
 async function read(path){
   const r=await get(path,{access:'private',useCache:false});
   if(!r||r.statusCode!==200)return {items:[],etag:null};
