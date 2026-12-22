@@ -21,8 +21,20 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const HOT={p1:'#ff5a1f',p2:'#2a55ff'};
 const AV0={p1:{skin:1,hair:0,eye:1,style:5,face:0,extra:0},p2:{skin:1,hair:0,eye:2,style:6,face:1,extra:0}};
 const avOf=n=>Object.assign({},AV0[n],(get('av',n)||{}).cfg||{});
-const fitOf=n=>{const f=get('fit',n);return f?f.cfg:clone(D.PLANS[n=='p1'?0:5][2])};
+const fitOf=n=>{const f=get('fit',n);return f?f.cfg:clone(D.PLANS[n=='p1'?12:13][2])};
 const doll=(n,fit,o)=>D.draw(avOf(n),fit||fitOf(n),o);
+
+/* the island behind them: sunset side and lagoon side */
+const wavy=(y,a,l)=>{let d=`M-200 ${y}`;for(let x=-200;x<1400;x+=l)d+=`q${l/4} ${-a} ${l/2} 0t${l/2} 0`;return d+'V1100H-200z'};
+const frond=(x,y,r,z)=>{const at=t=>[2*(1-t)*t*110+t*t*260,-2*(1-t)*t*60+t*t*40],up=[],dn=[];for(let i=0;i<=11;i++){const t=.06+i*.085,[X,Y]=at(t),L=74*Math.sin(Math.PI*(.12+t*.82))+10,[NX,NY]=at(Math.min(1,t+.05));up.push(`L${X|0} ${Y-3|0}L${X+L*.62|0} ${Y-L*.62|0}L${NX|0} ${NY-4|0}`);dn.unshift(`L${NX|0} ${NY+4|0}L${X+L*.5|0} ${Y+L*.9|0}L${X|0} ${Y+3|0}`)}const [ex,ey]=at(1);return `<path transform="translate(${x} ${y}) rotate(${r}) scale(${z})" d="M0 -5${up.join('')}L${ex+26} ${ey+16}${dn.join('')}L0 5z" stroke-linejoin="round" stroke="#0b0d17" stroke-width="2"/>`};
+const palm=n=>`<svg class="palm ${n}" viewBox="0 0 420 420" aria-hidden="true"><g fill="#0b0d17" stroke-linecap="round" class="fr">${frond(0,50,-4,1.25)}${frond(-10,50,38,1.15)}${frond(-10,50,74,1.05)}</g></svg>`;
+function scene(n){const a=n=='p1',C=a?['#ff5a1f','#ffc53d','#e23f1a','#b92c22','#7c2a3f','#ffe3ad']:['#2a55ff','#f3ead6','#19a7b8','#2fc4b8','#8fe0cb','#f3e3bd'];
+ return `<svg class="scn" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><pattern id="ht${n}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3.4" fill="#0b0d17"/></pattern><linearGradient id="hg${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="hm${n}"><path d="M-200 0H1200V430H-200z" fill="url(#hg${n})"/></mask></defs>
+ <path d="M-200-200H1200V1200H-200z" fill="${C[0]}"/><path d="M-200 0H1200V430H-200z" fill="url(#ht${n})" mask="url(#hm${n})" opacity=".3"/>
+ ${a?`<circle cx="500" cy="560" r="330" fill="${C[1]}"/><g fill="${C[0]}"><path d="M100 520h800v13H100zM100 580h800v19H100zM100 640h800v25H100z"/></g><g fill="${C[5]}" class="cl"><path d="M-40 300q60-34 130-10q50-50 120-10q60-16 90 20zM700 210q50-40 120-14q60-30 110 8q50-6 70 18H700z"/></g>`
+  :`<g fill="${C[1]}" class="cl"><path d="M-80 660q-10-80 70-90q10-90 110-80q60-80 140-10q90-10 90 80q70 10 60 100zM600 660q0-60 60-70q0-80 90-84q30-110 140-70q90-40 130 50q80 10 70 174z"/><path d="M380 250q30-34 80-14q40-28 80 14z"/></g><path d="M640 660q10-40 60-34q30-60 90-34q40-40 90 0q50-10 60 68z" fill="#b9d2f5"/>`}
+ <g class="s1"><path d="${wavy(690,16,200)}" fill="${C[2]}"/></g><g class="s2"><path d="${wavy(775,20,280)}" fill="${C[3]}"/><path d="${wavy(775,20,280).replace('V1100H-200z','')}" fill="none" stroke="${C[5]}" stroke-width="7"/></g><g class="s3"><path d="${wavy(868,18,340)}" fill="${C[4]}"/><path d="${wavy(868,18,340).replace('V1100H-200z','')}" fill="none" stroke="${C[5]}" stroke-width="10"/></g><path d="M-200 960Q200 905 520 935T1200 925V1200H-200z" fill="${C[5]}"/></svg>`}
+const EDGE='M1 0C.86 .13 .84 .25 .93 .4S1 .68 .9 .82S.86 .95 .9 1';
 
 function toast(t,undo){const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>`+(undo?'<button>Undo</button>':'');if(undo)e.querySelector('button').onclick=()=>{undo();e.classList.remove('on')};e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),undo?5000:2200)}
 let AC,mute=LS.g('tb3.mute','')=='1';
@@ -73,7 +85,8 @@ function render(soft){
  quest();({board:draw,design:drawDesign,duo:drawDuo,send:drawSend})[scr](soft)}
 $('nav').onclick=e=>{const b=e.target.closest('[data-go]');if(b){snd();go(b.dataset.go)}};
 $('chip').onclick=()=>{cur='';sel=null;render()};
-function drawSelect(){$('select').innerHTML='<h1>Who is designing?</h1>'+PL.map((n,i)=>`<button class="pl ${i?'b':'a'}" data-p="${n}" aria-label="${esc(nameOf(n))}">${doll(n)}<b>${esc(nameOf(n))}</b></button>`).join('');
+const side=n=>`${scene(n)}${palm(n)}<span class="d">${doll(n)}</span>${n=='p1'?`<svg class="foam" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="${EDGE}"/></svg>`:''}<b>${esc(nameOf(n))}</b>`;
+function drawSelect(){$('select').innerHTML='<h1>Who is designing?</h1>'+PL.map((n,i)=>`<button class="pl ${i?'b':'a'}" data-p="${n}" aria-label="${esc(nameOf(n))}">${side(n)}</button>`).join('');
  $('select').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cur=b.dataset.p;LS.s(K('who'),cur);qd=null;snd('add');render()})}
 
 /* ---------- board ---------- */
@@ -207,7 +220,8 @@ function railDraw(){$('railseg').innerHTML=[['made','She made'],['ideas','She co
  $('railseg').onclick=e=>{const b=e.target.closest('[data-k]');if(b){railM=b.dataset.k;$('dRail').scrollTop=0;railDraw()}};
  const G=$('railg');
  if(railM=='ideas'){$('railt').textContent='Built from her shapes and fabrics. These are ideas, not promises. Elena will tell you what she can make.';$('railc').innerHTML='';
-  G.innerHTML=D.PLANS.map((p,i)=>`<button class="cd idea" data-i="${i}"><span class="p"><img src="ideas/${String(i+1).padStart(2,'0')}.jpg" loading="lazy" alt=""></span><span class="t">${p[0]}</span></button>`).join('');G.onclick=e=>{const b=e.target.closest('[data-i]');if(b)plan(+b.dataset.i)};return}
+  const cd=i=>`<button class="cd idea" data-i="${i}"><span class="p">${i<12?`<img src="ideas/${String(i+1).padStart(2,'0')}.jpg" loading="lazy" alt="">`:D.draw({hair:0,style:i%7,skin:1,face:i%3,eye:i%4},D.PLANS[i][2])}</span><span class="t">${D.PLANS[i][0]}<small>Breeze ${D.breeze(D.PLANS[i][2])} of 5</small></span></button>`;
+  G.innerHTML='<h3>For hot days</h3>'+[12,13,14,15,16,17,18,19].map(cd).join('')+'<h3>For cool nights, cafes and planes</h3>'+[...Array(12).keys()].map(cd).join('');G.onclick=e=>{const b=e.target.closest('[data-i]');if(b)plan(+b.dataset.i)};return}
  $('railt').textContent='Real pieces from her shop. Tap one to pin it, then push it further.';
  if(!shop){$('railc').innerHTML='';G.innerHTML='<p>Opening the shop...</p>';return}
  if(!shop.length){$('railc').innerHTML='';G.innerHTML='<p>Her shop is not answering right now. Close this and try again in a minute.</p>';return}
@@ -216,9 +230,9 @@ function railDraw(){$('railseg').innerHTML=[['made','She made'],['ideas','She co
  const has=new Set(live().map(i=>i.src));
  G.innerHTML=shop.map((p,i)=>[p,i]).filter(([p])=>shopK=='All'||p.k==shopK).map(([p,i])=>{const t=p.t.split(/\s(?=[A-Z][a-z])/);return `<button class="cd" data-i="${i}"><span class="p"><img src="${esc(PX(p.i))}" loading="lazy" alt=""></span><span class="t">${esc(p.t)}${has.has(PX(p.i))?'<small>On your board</small>':''}</span></button>`}).join('');
  G.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=shop[+b.dataset.i];addItem({type:'img',src:PX(p.i),t:"Elena's "+p.t,ref:p.u});toast('Pinned '+p.t.split(' ')[0]);if(!b.querySelector('small'))b.querySelector('.t').insertAdjacentHTML('beforeend','<small>On your board</small>')}}
-function plan(i){const p=D.PLANS[i],src=`ideas/${String(i+1).padStart(2,'0')}.jpg`;$('plh').textContent=p[0];$('plt').textContent=p[1];$('pli').src=src;$('pld').innerHTML=doll(cur,p[2]);
+function plan(i){const p=D.PLANS[i],sk=i<12,src=`ideas/${String(i+1).padStart(2,'0')}.jpg`;$('plv').classList.toggle('one',!sk);$('pli').hidden=!sk;$('plPin').textContent=sk?'Pin the sketch':'Pin it';$('plh').textContent=p[0];$('plt').textContent=p[1];if(sk)$('pli').src=src;$('pld').innerHTML=doll(cur,p[2]);
  $('plWear').onclick=()=>{setFit(clone(p[2]),p[0],null);$('dPlan').close();$('dRail').close();slot=p[2].outer.type!='none'?'outer':'top';go('design')};
- $('plPin').onclick=()=>{addItem({type:'img',src:'/'+src,t:p[0]});$('dPlan').close();toast('Pinned '+p[0])};$('dPlan').showModal()}
+ $('plPin').onclick=()=>{sk?addItem({type:'img',src:'/'+src,t:p[0]}):addItem({type:'look',cfg:clone(p[2]),av:avOf(cur),name:p[0]});$('dPlan').close();toast('Pinned '+p[0])};$('dPlan').showModal()}
 
 /* ---------- design ---------- */
 const hist={p1:[],p2:[]};
@@ -226,17 +240,20 @@ function setFit(cfg,name,from){const o=get('fit');hist[cur].push({cfg:clone(fitO
 const SL=[['outer','Outer','40 180 320 600'],['top','Top','90 180 220 270'],['bottom','Bottom','80 370 240 430'],['belt','Belt','120 270 160 200'],['char','You','92 6 216 216']];
 function drawDesign(soft){const fit=fitOf(cur),fi=get('fit')||{},ed=fi.from&&get(fi.from);
  $('slots').innerHTML=SL.map(([k,l,vb])=>`<button role="tab" data-s="${k}" class="${slot==k?'on':''}" aria-selected="${slot==k}">${D.draw(avOf(cur),fit,{vb})}${l}</button>`).join('');
+ if($('slab').dataset.n!=cur){$('slab').innerHTML=scene(cur)+palm(cur);$('slab').dataset.n=cur}
  $('hname').textContent=fi.name||nameOf(cur);const dl=$('doll');dl.innerHTML=doll(cur,fit);if(!soft){dl.classList.remove('sw');void dl.offsetWidth;dl.classList.add('sw')}
+ const bz=D.breeze(fit),co=bz<5&&D.cooler(fit);$('bz').innerHTML=`<span class="bl">Breeze</span><span class="pips" role="img" aria-label="${bz} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=bz?'d':''}"></i>`).join('')}</span>${co?`<button data-cool title="${esc(co.t)}">Make it cooler</button>`:`<span class="ok">${bz==5?'Island ready':'Nice and light'}</span>`}`;
  $('hbar').innerHTML=`<button class="dk k" data-h="undo" ${hist[cur].length?'':'disabled style="opacity:.45"'}>Undo</button><button class="dk" data-h="mix">Shuffle</button><button class="dk" data-h="ideas">Ideas</button><button class="dk h" data-h="save">${ed?'Update look':'Save look'}</button>`;
  const top=$('opts').dataset.s==slot?$('opts').scrollTop:0;slot=='char'?optsChar():optsPiece(fit);$('opts').dataset.s=slot;$('opts').scrollTop=top}
 $('slots').onclick=e=>{const b=e.target.closest('[data-s]');if(b){slot=b.dataset.s;snd();drawDesign(true)}};
+$('bz').onclick=e=>{if(!e.target.closest('[data-cool]'))return;const co=D.cooler(fitOf(cur));if(!co)return;co.swap?setFit(co.cfg,'',null):setFit(co.cfg);snd('add');drawDesign();toast('Cooler: '+co.t)};
 $('hbar').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h;
  if(k=='ideas')return rail('ideas');
  if(k=='undo'){const h=hist[cur].pop();if(h)put('fit',h);snd();return drawDesign()}
  if(k=='mix'){snd('add');setFit(shuffle(),'',null);return drawDesign()}
  if(k=='save')saveLook()};
-function shuffle(){const r=a=>a[Math.random()*a.length|0],bases=[['#14151d','#4b4d57'],['#f3ead6','#a9a69c'],['#1d2a5c','#14151d'],['#4e6a3a','#14151d'],['#7a5238','#f3ead6'],['#4b4d57','#f3ead6']],b=r(bases),a=r(['#ff5a1f','#1f4bff','#e2a52f','#c2372e','#eb8fa8','#7fb2e5','#b9c26a']),f=clone(D.FIT0),o=(k,x)=>r(D.P[k].opts[x])[0];
- Object.assign(f.outer,{type:r(D.P.outer.types)[0],len:o('outer','len'),sleeve:r(['wide','cloud','slim','wide']),hood:r(['none','none','down','up','ears']),close:r(['open','open','wrap']),c:b[0],c2:a,p:r(D.PRINTS.concat([['plain'],['plain']]))[0],pc:b[1],f:r(D.FABRICS)});
+function shuffle(){const r=a=>a[Math.random()*a.length|0],bases=[['#14151d','#f3ead6'],['#f3ead6','#dcc49a'],['#1d2a5c','#f3ead6'],['#a9dcc6','#fbfaf5'],['#dcc49a','#fbfaf5'],['#2fb9b5','#f3ead6'],['#4b4d57','#f3ead6']],b=r(bases),a=r(['#ff5a1f','#1f4bff','#e2a52f','#c2372e','#eb8fa8','#7fb2e5','#b9c26a','#ff8168','#2fb9b5']),f=clone(D.FIT0),o=(k,x)=>r(D.P[k].opts[x])[0];
+ Object.assign(f.outer,{type:r(D.P.outer.types)[0],len:o('outer','len'),sleeve:r(['wide','cloud','none','wide']),hood:r(['none','none','none','down','ears']),close:r(['open','open','wrap']),c:b[0],c2:a,p:r(D.PRINTS.concat([['plain'],['plain']]))[0],pc:b[1],f:r(['Linen','Cotton gauze','Viscose','Cotton'])});
  Object.assign(f.top,{type:r(D.P.top.types)[0],sleeve:o('top','sleeve'),hood:'down',c:b[1],c2:a});Object.assign(f.bottom,{type:r(D.P.bottom.types)[0],pocket:o('bottom','pocket'),c:r(b),c2:a});Object.assign(f.belt,{type:r(D.P.belt.types)[0],c:a,c2:b[1]});return f}
 function saveLook(){const fi=get('fit')||put('fit',{cfg:fitOf(cur)}),ed=fi.from&&get(fi.from);$('lkh').textContent=ed?'Update look':'Save look';$('lkd').innerHTML=doll(cur);
  $('lks').innerHTML=`<label for="lkn" style="margin-top:0">Name it</label><input type="text" id="lkn" maxlength="28" value="${esc(ed?ed.name:fi.name||'')}" placeholder="Look ${live().filter(i=>i.type=='look').length+1}"><div style="margin-top:14px">${specHtml(fi.cfg)}</div>`;
@@ -253,7 +270,7 @@ function optsPiece(fit){const pc=fit[slot],def=D.P[slot],naked=clone(D.FIT0);nak
  let h=`<h2>${def.label}</h2><div class="tiles">${def.types.map(([t,l])=>{const f=clone(naked);f[slot]=Object.assign({},pc,{type:t});return `<button class="tile ${pc.type==t?'on':''}" data-k="type" data-v="${t}">${D.draw({hair:0,style:0,skin:1},f,{vb:VB[slot]})}${l}</button>`}).join('')}</div>`;
  if(pc.type!='none'){
   if(slot=='outer')h+=ch('len',def.opts.len,pc.len,'Length')+ch('sleeve',def.opts.sleeve,pc.sleeve,'Sleeves')+ch('hood',def.opts.hood,pc.hood,'Hood')+ch('close',def.opts.close,pc.close,'Front');
-  if(slot=='top'){if(pc.type!='vest')h+=ch('sleeve',def.opts.sleeve,pc.sleeve,'Sleeves');if(pc.type=='hoodie')h+=ch('hood',def.opts.hood,pc.hood,'Hood')}
+  if(slot=='top'){h+=ch('sleeve',def.opts.sleeve,pc.sleeve,'Sleeves');if(pc.type=='hoodie')h+=ch('hood',def.opts.hood,pc.hood,'Hood')}
   if(slot=='bottom')h+=ch('pocket',def.opts.pocket,pc.pocket,'Pockets');
   h+=sw('c',pc.c,'Colour')+sw('c2',pc.c2,def.two+' colour');
   const pics=live().filter(i=>i.type=='img').sort((a,b)=>(b.rt==1)-(a.rt==1)).slice(0,12);
@@ -263,13 +280,13 @@ function optsPiece(fit){const pc=fit[slot],def=D.P[slot],naked=clone(D.FIT0);nak
   h+=ch('f',D.FABRICS.map(f=>[f,f]),pc.f,'Fabric')}
  $('opts').innerHTML=h}
 let ptn=0;
-function printTile(pc,p){const s=D.draw({},Object.assign({},D.FIT0,{top:Object.assign({},D.FIT0.top,{type:'tee',sleeve:'short',c:pc.c,c2:pc.c,p,pc:pc.pc})}),{vb:'160 238 80 68'});return s}
+function printTile(pc,p){const s=D.draw({},Object.assign({},D.FIT0,{top:Object.assign({},D.FIT0.top,{type:'tee',sleeve:'short',c:pc.c,c2:pc.c,p,pc:pc.pc})}),{vb:p=='dip'?'158 300 84 100':'160 238 80 68'});return s}
 $('opts').onclick=e=>{const pic=e.target.closest('[data-pic]'),b=e.target.closest('[data-k]'),a=e.target.closest('[data-av]');
  if(a){const c=avOf(cur);c[a.dataset.av]=+a.dataset.v;snd();put('av',{cfg:c});$('chipf').innerHTML=doll(cur,null,{crop:'face'});return drawDesign()}
  if(!pic&&!b)return;const f=clone(fitOf(cur)),pc=f[slot];snd();if(pic){const i=get(pic.dataset.pic);pc.p='pic';pc.src=i.src}else pc[b.dataset.k]=b.dataset.v;setFit(f);drawDesign()};
 function optsChar(){const c=avOf(cur),sw=(k,l)=>`<div class="lb">${l}</div><div class="sws">${D.AV[k].map((v,i)=>`<button class="sw1 ${c[k]==i?'on':''}" style="background:${v}" data-av="${k}" data-v="${i}" aria-label="${l} ${i+1}"></button>`).join('')}</div>`,
-  ti=(k,l)=>`<div class="lb">${l}</div><div class="tiles" style="margin-top:0">${D.AV[k].map((v,i)=>`<button class="tile ${c[k]==i?'on':''}" data-av="${k}" data-v="${i}">${D.draw(Object.assign({},c,{[k]:i}),D.FIT0,{vb:k=='style'?'70 -4 260 320':'92 6 216 216'})}${v}</button>`).join('')}</div>`;
- $('opts').innerHTML=`<h2>You</h2><label for="pname">Player name</label><input type="text" id="pname" maxlength="16" value="${esc((get('name')||{}).text||'')}" placeholder="${esc(nameOf(cur))}">${ti('style','Hair')}${sw('hair','Hair colour')}${sw('eye','Eye colour')}${sw('skin','Skin tone')}${ti('face','Face')}${ti('extra','Extra')}<p class="mut" style="margin-top:20px">This is a drawing, not your body. Elena measures the real you at the shop.</p>`;
+  ti=(k,l)=>`<div class="lb">${l}</div><div class="tiles" style="margin-top:0">${D.AV[k].map((v,i)=>`<button class="tile ${c[k]==i?'on':''}" data-av="${k}" data-v="${i}">${D.draw(Object.assign({},c,{[k]:i}),D.FIT0,{vb:k=='style'?'70 -4 260 320':k=='extra'?'72 -10 256 256':'92 6 216 216'})}${v}</button>`).join('')}</div>`;
+ $('opts').innerHTML=`<h2>You</h2><label for="pname">Player name</label><input type="text" id="pname" maxlength="16" value="${esc((get('name')||{}).text||'')}" placeholder="${esc(nameOf(cur))}">${ti('style','Hair')}${sw('hair','Hair colour')}${sw('eye','Eye colour')}${sw('skin','Skin tone')}${ti('face','Face')}${ti('extra','Extra')}<div class="lb">Shoes</div><div class="chips">${D.AV.shoe.map((v,i)=>`<button class="chip ${(c.shoe||0)==i?'on':''}" data-av="shoe" data-v="${i}">${v}</button>`).join('')}</div><p class="mut" style="margin-top:20px">This is a drawing, not your body. Elena measures the real you at the shop.</p>`;
  $('pname').onchange=e=>{const t=e.target.value.trim();put('name',{text:t});$('chipn').textContent=nameOf(cur);if(!(get('fit')||{}).name)$('hname').textContent=nameOf(cur)};$('pname').onkeydown=e=>{if(e.key=='Enter')e.target.blur()}}
 
 /* ---------- duo ---------- */
@@ -279,7 +296,7 @@ function drawDuo(){const o=other(cur),L=n=>live(n).filter(i=>i.type=='look'&&i.r
  const lk=(i,n)=>`<button class="cd" style="--w:${HOT[n]}" data-l="${i.id}" data-n="${n}"><span class="p">${D.draw(i.av||avOf(n),i.cfg)}</span><span class="t">${esc(i.name)}<small>${esc(nameOf(n))}</small></span></button>`;
  const pc=(i,n)=>`<button class="cd" style="--w:${HOT[n]}" data-i="${i.id}" data-n="${n}"><span class="p"><img src="${esc(i.src)}" alt="" loading="lazy"></span><span class="t">${esc(i.t||'Picture')}<small>${n==cur?'Yours':'Tap to borrow'}</small></span></button>`;
  const looks=PL.flatMap(n=>L(n).map(i=>lk(i,n))),pics=[...lv(o).map(i=>pc(i,o)),...lv(cur).map(i=>pc(i,cur))];
- $('duo').innerHTML=`<div class="vs">${PL.map(n=>`<div>${doll(n)}<b>${esc(nameOf(n))}</b></div>`).join('')}</div><div class="wrap">
+ $('duo').innerHTML=`<div class="vs">${PL.map((n,i)=>`<div class="pl ${i?'b':'a'}">${side(n)}</div>`).join('')}</div><div class="wrap">
  <h2>Looks</h2><p class="mut">${twin?'Two looks match exactly. Elena never dresses two people the same, so change one.':`Tap one of ${esc(nameOf(o))}'s looks to remix it in your own colours.`}</p>${looks.length?`<div class="cards">${looks.join('')}</div>`:'<p>No looks yet. Save one in Design and it shows up here for both of you.</p>'}
  <h2>Loved pictures</h2>${pics.length?`<div class="cards">${pics.join('')}</div>`:'<p>Mark a picture Love on your board and it shows up here.</p>'}</div>`}
 $('duo').onclick=e=>{const l=e.target.closest('[data-l]'),p=e.target.closest('[data-i]');
@@ -318,7 +335,7 @@ async function mkSheet(){const my=++sheetN,btn=$('shgo');if(btn){btn.disabled=tr
    para=(t,X,Y,w,f,lh,col)=>{x.font=f;const ls=lines(x,t,w);ls.forEach((l,k)=>T(l,X,Y+k*lh,f,col));return Y+ls.length*lh},R=(X,Y,w,h,col)=>{if(dr){x.fillStyle=col;x.fillRect(X,Y,w,h)}};
   if(dr){x.fillStyle=hot;x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,150);x.lineTo(0,220);x.fill()}
   T(nameOf(cur),M,112,'76px '+dp,cur=='p2'?'#fff':ink);x.textAlign='right';T(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),W-M,96,'900 28px '+ss,cur=='p2'?'#fff':ink);x.textAlign='left';y=270;
-  y=para('Ideas for Elena. Cut, fit and fabric are your call. Measurements are taken at the shop.',M,y,W-M*2-(mi?300:0),'700 30px '+ss,42)+6;
+  y=para('Ideas for Elena, for hot island days: loose, light, easy to move in. Cut, fit and fabric are your call. Measurements are taken at the shop.',M,y,W-M*2-(mi?300:0),'700 30px '+ss,42)+6;
   if(msg)y=para('\u201c'+msg+'\u201d',M,y+22,W-M*2-(mi?300:0),'900 38px '+ss,50)+4;
   if(mi){const h=300,w=Math.min(260,mi.width*h/mi.height);if(dr)cover(x,mi,W-M-w,236,w,h);y=Math.max(y,236+h+20)}
   y+=20;
