@@ -375,7 +375,7 @@ async function viewPage(){document.title='Opening';document.body.className='view
 /* per girl: name and height, her photo, then her own pictures (when there are any) and the AI-made wall next to each other.
    Moodboard material only: her drawn looks are finished outfits, so they stay on the girls' own board */
 function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1,tile=(ar,c,h)=>`<div class="vt ${c}" data-ar="${ar}">${h}</div>`;
- const sec=n=>{const N=esc(nameOf(n)),me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,bio=(get('refs',n)||{}).bio,l=live(n).filter(i=>['img','note','look'].includes(i.type)).sort((a,b)=>order(a)-order(b));
+ const sec=n=>{const N=esc(nameOf(n)),me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,bio=(get('refs',n)||{}).bio,l=live(n).filter(i=>['img','note'].includes(i.type)).sort((a,b)=>order(a)-order(b));
   const own=l.map(i=>i.type=='look'?tile(.5,'ol',`${D.draw(i.av||avOf(n),i.cfg,{label:i.name})}<b>${esc(i.name)}</b>`):i.type=='img'?tile(.75,'oi',`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`):tile(1.3,'on',`<p>${esc(i.text)}</p>`));
   const words=[...(msg?[['',msg]]:[]),...ASK.filter(([a])=>ab[a]).map(([a,t])=>[t,ab[a]])];
   const side=(t,by,c,h)=>`<div class="side s-${c}"><h3>${t}</h3><p class="by">${by}</p>${c=='me'?h:`<div class="wall ${c}">${h}</div>`}</div>`,slim=own.length==1,cls=(me?' m':'')+(own.length?slim?' slim':' wide':' solo');
