@@ -372,17 +372,16 @@ async function viewLink(){const b=$('shlk');b.disabled=true;try{await push();con
 async function viewPage(){document.title='Opening';document.body.className='view';$('top').hidden=true;const el=$('view');el.hidden=false;el.innerHTML='<div class="vw"><p>Opening the boards...</p></div>';let j;
  try{const r=await fetch('/api/view?v='+VW);if(!r.ok)throw 0;j=await r.json()}catch(e){el.innerHTML='<div class="vw"><h1>This link did not open</h1><p>Check your connection and load the page again.</p></div>';return}
  for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}document.title=PL.map(nameOf).join(' and ');viewDraw();}
-/* per girl: name and height, then her own moodboard and the AI version next to each other.
+/* per girl: name and height, her photo, then her own pictures (when there are any) and the AI-made wall next to each other.
    Moodboard material only: her drawn looks are finished outfits, so they stay on the girls' own board */
 function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1,tile=(ar,c,h)=>`<div class="vt ${c}" data-ar="${ar}">${h}</div>`;
  const sec=n=>{const N=esc(nameOf(n)),me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,l=live(n).filter(i=>i.type=='img'||i.type=='note').sort((a,b)=>order(a)-order(b));
   const own=l.map(i=>i.type=='img'?tile(.75,'oi',`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`):tile(1.3,'on',`<p>${esc(i.text)}</p>`));
-  const bare=!l.length&&!me;if(me)own.unshift(tile(.75,'oi',`<img src="${esc(me.src)}" alt="${N}">`));
   const words=[...(msg?[['',msg]]:[]),...ASK.filter(([a])=>ab[a]).map(([a,t])=>[t,ab[a]])];
   const side=(t,by,c,h)=>`<div class="side"><h3>${t}</h3><p class="by">${by}</p><div class="wall ${c}">${h}</div></div>`;
-  return `<section><header><h2>${N}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}</header><div class="pair">
-  ${side(N+"'s moodboard",bare?'Pictures not added yet':'Shared by '+N,'own',own.join(''))}
-  ${refs.length?side('AI version',`Made with AI from ${N}'s picks and comments`,'ref',refs.map(r=>tile(.75,'or',`<img src="${esc(r)}" alt="Reference image">`)).join('')):''}</div>
+  return `<section><header><h2>${N}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}</header><div class="row${me?' has':''}">${me?`<img class="face" src="${esc(me.src)}" alt="${N}">`:''}<div class="pair${own.length?'':' one'}">
+  ${own.length?side(N+"'s moodboard",'Shared by '+N,'own',own.join('')):''}
+  ${refs.length?side(own.length?'AI version':N+"'s moodboard",`Made with AI from ${N}'s picks and comments`,'ref',refs.map(r=>tile(.75,'or',`<img src="${esc(r)}" alt="Reference image">`)).join('')):''}</div></div>
   ${words.length?`<div class="words">${words.map(([t,x])=>`<p>${t?`<span>${esc(t)}</span>`:''}${esc(x)}</p>`).join('')}</div>`:''}</section>`};
  $('view').innerHTML=`<div class="vw">${fam.text?`<p class="vf">${esc(fam.text)}</p>`:''}${PL.map(sec).join('')}</div>`;
  const pairs=[...$('view').querySelectorAll('.pair')].map(p=>[...p.querySelectorAll('.wall')].map(el=>({el,own:el.classList.contains('own'),t:[...el.querySelectorAll('.vt')]})));let q=0,mode=null;
@@ -390,8 +389,8 @@ function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1
  for(const w of pairs.flat())for(const t of w.t){const im=t.querySelector('img');if(!im)continue;const fit=()=>{if(im.naturalWidth){t.dataset.ar=(im.naturalWidth/im.naturalHeight).toFixed(3);soon()}};im.onload=fit;im.onerror=()=>{w.t.splice(w.t.indexOf(t),1);t.remove();soon()};if(im.complete)fit()}
  lay();addEventListener('resize',()=>{if(size()!==mode)soon()})}
 /* both boards get the same height when they stand next to each other and hers has only a few tiles */
-function pairLay(p,mode){const own=p.find(w=>w.own),ref=p.find(w=>!w.own),h=ref&&ref.t.length?wallLay(ref,mode==2?[1.2,1,1.05]:[1.15,1]):0;
- if(own.t.length)wallLay(own,own.t.length<3?[1]:own.t.length<5||mode<2?[1.15,1]:[1.2,1,1.05],mode&&own.t.length<5?h:0)}
+function pairLay(p,mode){const own=p.find(w=>w.own),ref=p.find(w=>!w.own),h=ref&&ref.t.length?wallLay(ref,mode==2||(mode&&!own)?[1.2,1,1.05]:[1.15,1]):0;
+ if(own&&own.t.length)wallLay(own,own.t.length<3?[1]:own.t.length<5||mode<2?[1.15,1]:[1.2,1,1.05],mode&&own.t.length<5?h:0)}
 /* columns of different widths; each tile goes to the shortest column, then tiles stretch a little so every column ends level */
 function wallLay(w,W,force){const cols=W.map(w=>({w,h:0,t:[]}));
  for(const t of w.t){const ar=+t.dataset.ar||.75,c=cols.reduce((a,b)=>b.h+b.w*.5<a.h+a.w*.5-1e-6?b:a);c.t.push([t,c.w/ar]);c.h+=c.w/ar}
