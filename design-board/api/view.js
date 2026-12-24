@@ -1,9 +1,9 @@
 // Read-only view for the tailor. The view code is derived from the board code but cannot be turned back into it,
-// so a view link never gives edit access. Only what belongs on the sheet leaves the server.
+// so a view link never gives edit access. Pictures marked Not me, left-out items and unshared photos stay on the server.
 const {createHash}=require('crypto');
 const {get,put}=require('@vercel/blob');
 const OKB=/^[a-z0-9]{12,40}$/,OKV=/^[a-f0-9]{24}$/,OKP=/^[a-z0-9]{16,40}$/;
-const META=['name','cm','av','msg'];
+const META=['name','cm','av','msg','about','fam'];
 async function json(path){
   const r=await get(path,{access:'private',useCache:false});
   if(!r||r.statusCode!==200)return null;

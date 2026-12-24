@@ -99,9 +99,8 @@ function draw(av,fit,o){
   return `<g clip-path="url(#${id})"${opt.g&&opt.g===F.outer&&opt.g.f=='Cotton gauze'?' opacity=".84"':''}><path d="${d}" fill="${c}"/>${opt.g&&opt.g.p&&opt.g.p!='plain'?`<path d="${d}" fill="url(#${opt.g.pid})"/>`:''}<path fill-rule="evenodd" d="M-200-200H700V1200H-200z${d}" transform="translate(${dx} ${dy})" fill="${opt.sh||'#1a1246'}" opacity="${opt.sh?1:lum(c)<.16?.55:.3}"/>${opt.in||''}</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="${opt.w||4.5}" stroke-linejoin="round" stroke-linecap="round"/>`};
  const fold=(d,c,w)=>`<path d="${wp(d)}" fill="none" stroke="${line(c)}" stroke-width="${w||2.6}" stroke-linecap="round"/>`;
  const both=s=>{const a=s(1);if(wd)wd.s=-1;const b=s(2);if(wd)wd.s=1;return `<g>${a}</g><g transform="translate(400 0) scale(-1 1)">${b}</g>`};
- const form=!!o.form; // plain figure without face or hair, so only the clothes speak
- const sk=form?'#efe9dd':AV.skin[av.skin]||AV.skin[1],hr=AV.hair[av.hair]||AV.hair[0],ey=AV.eye[av.eye]||AV.eye[1];
- const sks=form?'#d9d0bf':mix(sk,'#b0405a',.26);
+ const sk=AV.skin[av.skin]||AV.skin[1],hr=AV.hair[av.hair]||AV.hair[0],ey=AV.eye[av.eye]||AV.eye[1];
+ const sks=mix(sk,'#b0405a',.26);
  const base='#e6dcc6';
  const O=F.outer,T=F.top,B=F.bottom,L=F.belt;
  const hood=O.type!='none'&&O.hood!='none'?O.hood:(T.type=='hoodie'?(T.hood||'down'):'none');
@@ -119,7 +118,7 @@ function draw(av,fit,o){
  if(st==6)back=H('M138 116q-12 40-22 60q14 0 20-6q-6 30-20 48q20 0 32-14q-2 14-10 26q22-4 32-22h60q10 18 32 22q-8-12-10-26q12 14 32 14q-14-18-20-48q6 6 20 6q-10-20-22-60z');
  if(st==0)back=H('M144 118q-6 34 4 60q14 4 22-6h60q8 10 22 6q10-26 4-60z');
 
- if(form)back='';calm();if(back)back=wv('wh',back);
+ calm();if(back)back=wv('wh',back);
  /* ---- outer: inside of the back, seen between the front panels ---- */
  const hemY={hip:452,knee:618,ankle:764}[O.len]||618;
  const flare={breeze:1.42,cape:1.5,robe:1.12,haori:1.06,kimono:.96,cloak:1.24}[O.type]||1;
@@ -136,14 +135,13 @@ function draw(av,fit,o){
   oback+=cel('M124 222q-20-60-10-112q12-82 86-86q74 4 86 86q10 52-10 112q-38 26-76 26t-76-26z',hc.c,{g:hc,in:`<path d="M142 214q-14-52-8-96q10-66 66-70q56 4 66 70q6 44-8 96z" fill="${shade(hc.c2)}"/>`});
  }
  s+=oback+(hoodUp&&st!=3&&st!=2?'':back);
- if(!form&&hoodUp&&st!=3&&st!=2)s+=H('M150 112q-10 50 2 92h96q12-42 2-92z');
+ if(hoodUp&&st!=3&&st!=2)s+=H('M150 112q-10 50 2 92h96q12-42 2-92z');
 
  /* ---- body: always a full dark base layer ---- */
  const bw=1;
  s+=`<g transform="translate(200 0) scale(${bw} 1) translate(-200 0)">`;
  s+=both(()=>cel('M160 560Q153 660 162 772H189Q197 660 192 560z',sk,{w:4,sh:sks})+cel('M156 396Q150 470 154 606H195Q200 500 200 420z',base,{w:4}));
- if(form)s+=both(()=>`<path d="M163 764Q160 790 150 802Q142 814 152 818H184Q192 814 191 802L189 764z" fill="${sk}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`);
- else if(!av.shoe)s+=both(()=>`<path d="M163 764Q158 786 146 798Q136 810 146 816H188Q194 812 192 800L189 764z" fill="${sk}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`+cel('M136 812h58v9h-58z','#7a5238',{w:4})+`<path d="M146 802Q166 780 191 802M163 778h27" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M146 802Q166 780 191 802M163 778h27" fill="none" stroke="#b8804e" stroke-width="4.500" stroke-linecap="round"/>`);
+ if(!av.shoe)s+=both(()=>`<path d="M163 764Q158 786 146 798Q136 810 146 816H188Q194 812 192 800L189 764z" fill="${sk}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`+cel('M136 812h58v9h-58z','#7a5238',{w:4})+`<path d="M146 802Q166 780 191 802M163 778h27" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M146 802Q166 780 191 802M163 778h27" fill="none" stroke="#b8804e" stroke-width="4.500" stroke-linecap="round"/>`);
  else s+=both(()=>cel('M160 760q-6 34-18 44q-8 10 2 16h46q6-2 5-14l-2-46z','#14151d',{w:4.5,in:`<path d="M136 810h60v14h-60z" fill="#f3ead6"/>`})+`<path d="M140 809h54" stroke="${INK}" stroke-width="3"/><path d="M166 776l22 0M163 787l26 0" stroke="#f3ead6" stroke-width="3" stroke-linecap="round"/>`);
  s+=cel('M148 214Q170 200 182 198Q200 222 218 198Q230 200 252 214Q250 270 240 330Q236 350 246 400L246 424H154L154 400Q164 350 160 330Q150 270 148 214z',base,{w:4});
  s+=`<path d="M186 160V194L178 202Q200 226 222 202L214 194V160z" fill="${sks}" stroke="${INK}" stroke-width="4"/>`;
@@ -278,7 +276,6 @@ function draw(av,fit,o){
  if(ex==4)h+=(hoodUp?'':`<path d="M140 128Q134 22 200 20Q266 22 260 128" fill="none" stroke="${INK}" stroke-width="15"/><path d="M140 128Q134 22 200 20Q266 22 260 128" fill="none" stroke="#f3ead6" stroke-width="7"/>`)+both(()=>cel('M130 112q-14 0-14 26t14 26h16v-52z','#ff5a1f',{w:4.4}));
  if(ex==5&&!hoodUp)h+=cel('M80 78Q140 46 200 46T320 78Q318 98 262 92Q200 82 138 92Q82 98 80 78z'.replace('T320 78','Q260 46 320 78'),'#e3bd6a',{w:4.4,in:'<path d="M100 84Q200 52 300 84M120 74Q200 44 280 74" fill="none" stroke="#9a6d2c" stroke-width="2.4"/>'})+cel('M142 68Q140 2 200 0Q260 2 258 68Q200 48 142 68z','#e3bd6a',{w:4.4,in:'<path d="M150 40Q200 22 250 40M158 22Q200 8 242 22" fill="none" stroke="#9a6d2c" stroke-width="2.4"/>'})+cel('M141 50Q200 30 259 50L258 70Q200 48 142 70z','#c2372e',{w:4});
  if(ex==6)h+=`<g transform="translate(248 88)" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round">${[0,72,144,216,288].map(a=>`<path d="M0 0Q-13 -9 -10 -21Q0 -30 10 -21Q13 -9 0 0z" transform="rotate(${a})" fill="#ff8168"/>`).join('')}<circle r="6" fill="#ffd45c"/></g>`;
- if(form)h=`<path d="M160 104Q158 160 184 182Q200 192 216 182Q242 160 240 104Q236 62 200 62T160 104z" fill="${sk}" stroke="${INK}" stroke-width="4"/>`.replace('Q236 62 200 62T160 104z','Q236 62 200 62Q164 62 160 104z')+(hoodUp?`<path d="M136 214Q118 156 126 112Q138 44 200 40Q262 44 274 112Q282 156 264 214" fill="none" stroke="${INK}" stroke-width="25" stroke-linecap="round"/><path d="M136 214Q118 156 126 112Q138 44 200 40Q262 44 274 112Q282 156 264 214" fill="none" stroke="${hc.c}" stroke-width="16" stroke-linecap="round"/><path d="M140 208Q126 156 133 114Q144 52 200 48Q256 52 267 114Q274 156 260 208" fill="none" stroke="${hc.c2}" stroke-width="4" stroke-linecap="round"/>`:'');
  s+=h;
  const vb=o.crop=='face'?'92 6 216 216':o.vb||'-24 -6 462 838';
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"${o.w?` width="${o.w}" height="${o.h}"`:''} role="img" aria-label="${o.label||'Character'}"><defs>${defs}</defs>${s}</svg>`;
