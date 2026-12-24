@@ -63,7 +63,7 @@ function lost(){const out=[],seen=new Set(PL.flatMap(n=>[...boards[n].keys()]));
 let found=VW?[]:lost();
 function bringBack(){for(const [n,i] of found){boards[n].set(i.id,Object.assign({},i,{u:Date.now()}));dirty[n]=true}for(const n of PL)persist(n);const c=found.length;found=[];push().then(()=>{if(!failed)toast(`${c} added and saved`)});syncBar();render()}
 /* stays on screen until the work has really reached the server, so nobody closes the page with unsaved pictures */
-function syncBar(){const e=$('sync'),n=PL.reduce((s,p)=>s+live(p).length,0),t=failed?'Not saved yet. Keep this page open, it tries again by itself.':fresh&&!n?'This is a new, empty board. Already have one? Open the link you were sent.':'';e.hidden=!t&&!found.length;e.textContent=t||(found.length?`Found ${found.length} ${found.length>1?'things':'thing'} from an earlier board on this device.`:'');
+function syncBar(){const e=$('sync');if(!e)return;const n=PL.reduce((s,p)=>s+live(p).length,0),t=failed?'Not saved yet. Keep this page open, it tries again by itself.':fresh&&!n?'This is a new, empty board. Already have one? Open the link you were sent.':'';e.hidden=!t&&!found.length;e.textContent=t||(found.length?`Found ${found.length} ${found.length>1?'things':'thing'} from an earlier board on this device.`:'');
  if(!t&&found.length){const b=document.createElement('button');b.textContent='Add to this board';b.onclick=bringBack;e.append(b)}}
 async function push(){if(VW)return;for(const n of PL){if(!dirty[n])continue;dirty[n]=false;
  try{const r=await fetch('/api/state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:B,n,items:[...boards[n].values()]})});
