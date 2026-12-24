@@ -6,6 +6,7 @@ module.exports=async(req,res)=>{
   try{
     const all=[];let cursor;
     do{const r=await list({cursor,limit:1000});all.push(...r.blobs);cursor=r.hasMore?r.cursor:null}while(cursor);
+    if(req.query.pics)return res.status(200).json(all.filter(x=>/\/img\//.test(x.pathname)).map(x=>[x.pathname.split('/').pop(),x.size,new Date(x.uploadedAt).toISOString().slice(5,19)]).sort((a,b)=>a[2]<b[2]?-1:1));
     const boards=[],other={};
     for(const x of all){
       if(!/^b\/[^/]+\/[^/]+\.json$/.test(x.pathname)){const d=x.pathname.split('/').slice(0,2).join('/');(other[d]=other[d]||[]).push(x.uploadedAt);continue}
