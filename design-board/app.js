@@ -393,20 +393,29 @@ async function viewPage(){document.title='Opening';document.body.className='view
  for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}document.title=PL.map(nameOf).join(' and ');viewDraw();}
 /* per girl: name and height, her photo, then her own pictures (when there are any) and the AI-made wall next to each other.
    Moodboard material only: her drawn looks are finished outfits, so they stay on the girls' own board */
-function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1,tile=(ar,c,h)=>`<div class="vt ${c}" data-ar="${ar}">${h}</div>`;
- const sec=n=>{const N=esc(nameOf(n)),me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,bio=(get('refs',n)||{}).bio,l=live(n).filter(i=>['img','note'].includes(i.type)).sort((a,b)=>order(a)-order(b));
-  const own=l.map(i=>i.type=='look'?tile(.5,'ol',`${D.draw(i.av||avOf(n),i.cfg,{label:i.name})}<b>${esc(i.name)}</b>`):i.type=='img'?tile(.75,'oi',`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`):tile(1.3,'on',`<p>${esc(i.text)}</p>`));
+const LOST=1798088400000; // 24 Dec 05:00 UTC, when saving was fixed
+function viewDraw(){const fam=get('fam','p1')||{},tile=(ar,c,h)=>`<div class="vt ${c}" data-ar="${ar}">${h}</div>`;
+ const sec=n=>{const N=esc(nameOf(n)),me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,bio=(get('refs',n)||{}).bio,mine=live(n).filter(i=>['img','note'].includes(i.type)).sort((a,b)=>(a.z||0)-(b.z||0));
+  // refs.own = her board rebuilt from her saved pictures; it steps aside as soon as her own device has sent the real one
+  const real=mine.some(i=>i.type=='img'&&i.u<LOST),l=real?mine:[...((get('refs',n)||{}).own||[]).map(o=>({type:'img',src:o.src,x:o.x-o.w/2,y:o.y-o.h/2,w:o.w,h:o.h,r:o.r})),...mine];
+  const own=l.map((i,k)=>`<div class="bt${i.type=='note'?' bn':''}" data-k="${k}" data-b="${[i.x||0,i.y||0,i.w||180,i.h||0,i.r||0].join()}">${i.type=='img'?`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`:`<p>${esc(i.text)}</p>`}</div>`);
   const words=[...(msg?[['',msg]]:[]),...ASK.filter(([a])=>ab[a]).map(([a,t])=>[t,ab[a]])];
-  const side=(t,by,c,h)=>`<div class="side s-${c}"><h3>${t}</h3><p class="by">${by}</p>${c=='me'?h:`<div class="wall ${c}">${h}</div>`}</div>`,slim=own.length==1,cls=(me?' m':'')+(own.length?slim?' slim':' wide':' solo');
+  const side=(t,by,c,h)=>`<div class="side s-${c}"><h3>${t}</h3><p class="by">${by}</p>${c=='me'?h:`<div class="${c=='own'?'free':'wall '+c}">${h}</div>`}</div>`,slim=false,cls=(me?' m':'')+(own.length?slim?' slim':' wide':' solo');
   return `<section><header><h2>${N}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}</header>${bio?`<p class="bio">${esc(bio)}</p>`:''}<div class="pair${cls}" style="--lk:${HOT[n]}">${me?side(N,'Photo','me',`<img class="face" src="${esc(me.src)}" alt="${N}">`):''}
   ${own.length?side(N+"'s own board",'Made by '+N,'own',own.join('')):''}
-  ${refs.length?side(own.length?'AI version':N+"'s moodboard",`Made with AI from ${N}'s picks and comments`,'ref',refs.map(r=>tile(.75,'or',`<img src="${esc(r)}" alt="Reference image">`)).join('')):''}</div>
+  ${refs.length?side(own.length?'AI version':N+"'s moodboard",`Made with AI`,'ref',refs.map(r=>tile(.75,'or',`<img src="${esc(r)}" alt="Reference image">`)).join('')):''}</div>
   ${words.length?`<div class="words">${words.map(([t,x])=>`<p>${t?`<span>${esc(t)}</span>`:''}${esc(x)}</p>`).join('')}</div>`:''}</section>`};
  $('view').innerHTML=`<div class="vw">${fam.text?`<p class="vf">${esc(fam.text)}</p>`:''}${PL.map(sec).join('')}</div>`;
+ $('view').querySelectorAll('.free').forEach(freeLay);
  const pairs=[...$('view').querySelectorAll('.pair')].map(p=>[...p.querySelectorAll('.wall')].map(el=>({el,own:el.classList.contains('own'),t:[...el.querySelectorAll('.vt')]})));let q=0,mode=null;
  const size=()=>innerWidth<=760?0:innerWidth<=1100?1:2,lay=()=>{q=0;mode=size();for(const p of pairs)pairLay(p,mode)},soon=()=>{if(!q)q=requestAnimationFrame(lay)};
  for(const w of pairs.flat())for(const t of w.t){const im=t.querySelector('img');if(!im)continue;const fit=()=>{if(im.naturalWidth){t.dataset.ar=(im.naturalWidth/im.naturalHeight).toFixed(3);soon()}};im.onload=fit;im.onerror=()=>{w.t.splice(w.t.indexOf(t),1);t.remove();soon()};if(im.complete)fit()}
  lay();addEventListener('resize',()=>{if(size()!==mode)soon()})}
+/* her own board exactly as she laid it out: same place, size, tilt and overlap, scaled to fit */
+function freeLay(el){const T=[...el.children].map(t=>{const [x,y,w,h,r]=t.dataset.b.split(',').map(Number);return {t,x,y,w,h,r}});
+ const lay=()=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;const on=T.filter(o=>o.t.isConnected);for(const o of on){o.H=o.h||o.w*(o.t.classList.contains('bn')?.6:1.33);const q=o.r*Math.PI/180,W=(Math.abs(o.w*Math.cos(q))+Math.abs(o.H*Math.sin(q)))/2,V=(Math.abs(o.w*Math.sin(q))+Math.abs(o.H*Math.cos(q)))/2,X=o.x+o.w/2,Y=o.y+o.H/2;a=Math.min(a,X-W);c=Math.max(c,X+W);b=Math.min(b,Y-V);d=Math.max(d,Y+V)}
+  const P=(c-a)*.02,w=c-a+2*P,h=d-b+2*P;a-=P;b-=P;el.style.aspectRatio=`${w} / ${h}`;for(const o of on)o.t.style.cssText=`left:${(o.x-a)/w*100}%;top:${(o.y-b)/h*100}%;width:${o.w/w*100}%;height:${o.H/h*100}%;transform:rotate(${o.r}deg)`};
+ for(const o of T){const im=o.t.querySelector('img');if(!im)continue;const fit=()=>{if(im.naturalWidth&&!o.h){o.h=o.w*im.naturalHeight/im.naturalWidth;lay()}};im.onload=fit;im.onerror=()=>{o.t.remove();lay()};if(im.complete)fit()}lay()}
 /* both boards get the same height when they stand next to each other and hers has only a few tiles */
 function pairLay(p,mode){const own=p.find(w=>w.own),ref=p.find(w=>!w.own);p.big=own&&ref&&ref.el.offsetWidth>own.el.offsetWidth+3;const h=ref&&ref.t.length?wallLay(ref,mode==2||(mode&&(!own||p.big))?[1.2,1,1.05]:[1.15,1]):0;
  if(own&&own.t.length)wallLay(own,own.t.length<3?[1]:own.t.length<5||mode<2?[1.15,1]:[1.2,1,1.05],mode&&own.t.length>1&&own.t.length<5&&Math.abs(own.el.offsetWidth-ref.el.offsetWidth)<3?h:0)}
