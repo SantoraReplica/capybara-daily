@@ -376,18 +376,16 @@ function palette(n){const c=new Map(),add=k=>k&&c.set(k,(c.get(k)||0)+1);
 async function viewPage(){document.title='Opening';document.body.className='view';$('top').hidden=true;const el=$('view');el.hidden=false;el.innerHTML='<div class="vw"><p>Opening the boards...</p></div>';let j;
  try{const r=await fetch('/api/view?v='+VW);if(!r.ok)throw 0;j=await r.json()}catch(e){el.innerHTML='<div class="vw"><h1>This link did not open</h1><p>Check your connection and load the page again.</p></div>';return}
  for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}document.title=PL.map(nameOf).join(' and ');viewDraw();}
-/* one composed wall per girl. Her own pictures take the largest places first, reference images hold the rest */
-const SLOTS={p1:8,p2:7};
-function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1,sorted=(n,t)=>live(n).filter(i=>i.type==t).sort((a,b)=>order(a)-order(b));
- const look=(i,c='')=>`<div class="sk ${c}">${D.draw(i.av||avOf(i.n),i.cfg,{label:i.name})}</div>`,pic=(src,alt,c='')=>`<img class="${c}" src="${esc(src)}" alt="${esc(alt)}">`;
- const sec=n=>{const own=sorted(n,'img'),looks=sorted(n,'look').map(i=>({...i,n})),notes=sorted(n,'note'),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,me=get('me',n),cols=palette(n),k=SLOTS[n];
-  const wall=Array.from({length:k},(_,x)=>own[x]?pic(own[x].src,own[x].t||'Picture','mb'+x):refs[x]?pic(refs[x],'Reference image','mb'+x):'').join(''),
-  rest=[...own.slice(k).map(i=>pic(i.src,i.t||'Picture')),...looks.slice(1).map(i=>look(i)),me?pic(me.src,nameOf(n)):''].join(''),
-  words=[...(msg?[['',msg]]:[]),...ASK.filter(([a])=>ab[a]).map(([a,t])=>[t,ab[a]]),...notes.map(i=>['',i.text])];
+/* per girl: her own board first, everything she saved shown whole, then the reference wall as a separate part */
+function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1,tile=(ar,c,h)=>`<div class="ot ${c}" style="--ar:${ar}">${h}</div>`;
+ const sec=n=>{const me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,cols=palette(n),l=live(n).filter(i=>i.type!='sw').sort((a,b)=>order(a)-order(b));
+  const own=l.map(i=>i.type=='look'?tile(.8,'ol',D.draw(i.av||avOf(n),i.cfg,{label:i.name})):i.type=='img'?tile(.75,'oi',`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`):tile(.8,'on',`<p>${esc(i.text)}</p>`));
+  if(me)own.push(tile(.75,'oi',`<img src="${esc(me.src)}" alt="${esc(nameOf(n))}">`));if(cols.length)own.push(tile(.3,'oc',cols.map(c=>`<i style="background:${esc(c)}"></i>`).join('')));
+  const words=[...(msg?[['',msg]]:[]),...ASK.filter(([a])=>ab[a]).map(([a,t])=>[t,ab[a]])];
   return `<section><header><h2>${esc(nameOf(n))}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}</header>
-  <div class="wall ${n}">${wall}${cols.length?`<div class="sw">${cols.map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</div>`:''}${looks[0]?look(looks[0],'sk0'):''}</div>
-  ${rest?`<div class="rest">${rest}</div>`:''}${words.length?`<div class="words">${words.map(([t,x])=>`<p>${t?`<span>${esc(t)}</span>`:''}${esc(x)}</p>`).join('')}</div>`:''}
-  ${refs.length>own.length?`<p class="src">Drawn figure and palette: ${esc(nameOf(n))}. Other pictures: ${own.length?'hers, plus ':''}AI-made references based on her picks${own.length?'':', until she adds her own'}.</p>`:''}</section>`};
+  <h3>Her board</h3><div class="own${own.length<4?' few':''}">${own.join('')||'<p>Nothing here yet.</p>'}</div>
+  ${words.length?`<div class="words">${words.map(([t,x])=>`<p>${t?`<span>${esc(t)}</span>`:''}${esc(x)}</p>`).join('')}</div>`:''}
+  ${refs.length?`<h3>References <span>AI-made, based on her picks</span></h3><div class="wall ${n}">${refs.map((r,x)=>`<img class="mb${x}" src="${esc(r)}" alt="Reference image">`).join('')}</div>`:''}</section>`};
  $('view').innerHTML=`<div class="vw">${fam.text?`<p class="vf">${esc(fam.text)}</p>`:''}${PL.map(sec).join('')}</div>`;
- $('view').querySelectorAll('img').forEach(im=>im.onerror=()=>im.remove())}
+ $('view').querySelectorAll('img').forEach(im=>{const fit=()=>{const t=im.closest('.ot');if(t&&im.naturalWidth)t.style.setProperty('--ar',(im.naturalWidth/im.naturalHeight).toFixed(3))};im.onload=fit;if(im.complete)fit();im.onerror=()=>(im.closest('.ot')||im).remove()})}
 if(VW)viewPage();else{render();pull()}
