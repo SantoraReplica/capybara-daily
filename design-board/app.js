@@ -376,15 +376,16 @@ function palette(n){const c=new Map(),add=k=>k&&c.set(k,(c.get(k)||0)+1);
 async function viewPage(){document.title='Opening';document.body.className='view';$('top').hidden=true;const el=$('view');el.hidden=false;el.innerHTML='<div class="vw"><p>Opening the boards...</p></div>';let j;
  try{const r=await fetch('/api/view?v='+VW);if(!r.ok)throw 0;j=await r.json()}catch(e){el.innerHTML='<div class="vw"><h1>This link did not open</h1><p>Check your connection and load the page again.</p></div>';return}
  for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}document.title=PL.map(nameOf).join(' and ');viewDraw();}
-/* per girl: name and height, then her own moodboard and the AI version next to each other */
+/* per girl: name and height, then her own moodboard and the AI version next to each other.
+   Moodboard material only: her drawn looks are finished outfits, so they stay on the girls' own board */
 function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1,tile=(ar,c,h)=>`<div class="vt ${c}" data-ar="${ar}">${h}</div>`;
- const sec=n=>{const N=esc(nameOf(n)),me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,cols=palette(n),l=live(n).filter(i=>i.type!='sw').sort((a,b)=>order(a)-order(b));
-  const own=l.map(i=>i.type=='look'?tile(.8,'ol',D.draw(null,i.cfg,{cloth:1,label:i.name})):i.type=='img'?tile(.75,'oi',`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`):tile(1.3,'on',`<p>${esc(i.text)}</p>`));
-  if(me)own.push(tile(.75,'oi',`<img src="${esc(me.src)}" alt="${N}">`));if(cols.length)own.push(tile(3,'oc',cols.map(c=>`<i style="background:${esc(c)}"></i>`).join('')));
+ const sec=n=>{const N=esc(nameOf(n)),me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,cols=palette(n),l=live(n).filter(i=>i.type=='img'||i.type=='note').sort((a,b)=>order(a)-order(b));
+  const own=l.map(i=>i.type=='img'?tile(.75,'oi',`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`):tile(1.3,'on',`<p>${esc(i.text)}</p>`));
+  const bare=!l.length&&!me;if(me)own.push(tile(.75,'oi',`<img src="${esc(me.src)}" alt="${N}">`));if(cols.length)own.push(tile(bare?1.6:3,'oc',cols.map(c=>`<i style="background:${esc(c)}"></i>`).join('')));
   const words=[...(msg?[['',msg]]:[]),...ASK.filter(([a])=>ab[a]).map(([a,t])=>[t,ab[a]])];
   const side=(t,by,c,h)=>`<div class="side"><h3>${t}</h3><p class="by">${by}</p><div class="wall ${c}">${h}</div></div>`;
   return `<section><header><h2>${N}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}</header><div class="pair">
-  ${side(N+"'s moodboard",'Shared by '+N,'own',own.join('')||'<p>Nothing here yet.</p>')}
+  ${side(N+"'s moodboard",bare?'Her colours. Pictures not added yet.':'Shared by '+N,'own',own.join('')||'<p>Nothing here yet.</p>')}
   ${refs.length?side('AI version',`Made with AI from ${N}'s picks and comments`,'ref',refs.map(r=>tile(.75,'or',`<img src="${esc(r)}" alt="Reference image">`)).join('')):''}</div>
   ${words.length?`<div class="words">${words.map(([t,x])=>`<p>${t?`<span>${esc(t)}</span>`:''}${esc(x)}</p>`).join('')}</div>`:''}</section>`};
  $('view').innerHTML=`<div class="vw">${fam.text?`<p class="vf">${esc(fam.text)}</p>`:''}${PL.map(sec).join('')}</div>`;
@@ -394,7 +395,7 @@ function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1
  lay();addEventListener('resize',()=>{if(size()!==mode)soon()})}
 /* both boards get the same height when they stand next to each other and hers has only a few tiles */
 function pairLay(p,mode){const own=p.find(w=>w.own),ref=p.find(w=>!w.own),h=ref&&ref.t.length?wallLay(ref,mode==2?[1.2,1,1.05]:[1.15,1]):0;
- if(own.t.length)wallLay(own,own.t.length<3?[1]:own.t.length<5||mode<2?[1.15,1]:[1.2,1,1.05],mode&&own.t.length<5?h:0)}
+ if(own.t.length)wallLay(own,own.t.length<3?[1]:own.t.length<5||mode<2?[1.15,1]:[1.2,1,1.05],mode&&own.t.length<5&&own.t.some(t=>!t.classList.contains('oc'))?h:0)}
 /* columns of different widths; each tile goes to the shortest column, then tiles stretch a little so every column ends level */
 function wallLay(w,W,force){const cols=W.map(w=>({w,h:0,t:[]}));
  for(const t of w.t){const ar=+t.dataset.ar||.75,c=cols.reduce((a,b)=>b.h+b.w*.5<a.h+a.w*.5-1e-6?b:a);c.t.push([t,c.w/ar]);c.h+=c.w/ar}

@@ -187,7 +187,6 @@ body.view{background:#fff;color:#1a1a1a}body.view #stage>section{inset:0}
 .wall{display:flex;gap:8px}.vc{display:flex;flex-direction:column;gap:8px;min-width:0}
 .vt{position:relative;margin:0;min-height:0;min-width:0;overflow:hidden;background:#f6f5f2}
 .vt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.oi img{object-fit:contain}
-.ol svg{position:absolute;inset:4%;width:92%;height:92%}
 .on{display:flex;align-items:center;padding:20px}.on p{margin:0;font-size:20px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .oc{display:flex}.oc i{flex:1}
 .words{display:flex;flex-wrap:wrap;gap:12px 48px;margin-top:18px;font-size:18px;line-height:1.5}.words p{margin:0;max-width:24em}.words span{display:block;font-size:14px}
