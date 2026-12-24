@@ -4,13 +4,14 @@ const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>'abcdefghij
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const VW=/^[a-f0-9]{24}$/.test(url.searchParams.get('v')||'')?url.searchParams.get('v'):''; // Elena's read-only view
 let B=VW?'view':url.searchParams.get('b')||'';
-if(!VW&&!/^[a-z0-9]{12,40}$/.test(B)){B=LS.g('tb3.last','')||rnd(20);history.replaceState(null,'','?b='+B)}
+let fresh=false;
+if(!VW&&!/^[a-z0-9]{12,40}$/.test(B)){B=LS.g('tb3.last','');if(!B){B=rnd(20);fresh=true}history.replaceState(null,'','?b='+B)}
 if(!VW)LS.s('tb3.last',B);
 const K=k=>'tb3.'+B+'.'+k,PL=['p1','p2'];
 let cur=LS.g(K('who'),''),scr=LS.g(K('scr'),'board'),slot='outer',sel=null,newId=null,zmax=1,busy=0;
 if(!PL.includes(cur))cur='';if(!['board','design','duo','send'].includes(scr))scr='board';
 const boards={p1:new Map(),p2:new Map()},dirty={p1:false,p2:false},view={p1:{x:20,y:20,z:1},p2:{x:20,y:20,z:1}};
-if(!VW)for(const n of PL){try{JSON.parse(LS.g(K(n),'[]')).forEach(i=>boards[n].set(i.id,i));Object.assign(view[n],JSON.parse(LS.g(K(n)+'.v','{}')))}catch(e){}
+if(!VW)for(const n of PL){try{JSON.parse(LS.g(K(n),'[]')).forEach(i=>boards[n].set(i.id,i));Object.assign(view[n],JSON.parse(LS.g(K(n)+'.v','{}')))}catch(e){LS.s(K(n)+'.bad',LS.g(K(n),''))} // unreadable copy is kept, never overwritten
  if(LS.g(K(n)+'.dirty','')=='1')dirty[n]=true}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const META={me:1,av:1,fit:1,name:1,cm:1,sent:1,msg:1,about:1,fam:1,refs:1};
@@ -50,12 +51,29 @@ function touch(n,it){if(VW)return;it.u=Date.now();boards[n].set(it.id,it);dirty[
 function put(id,o,n=cur){const it=Object.assign({id,type:id},boards[n].get(id)||{},o,{d:0});touch(n,it);return it}
 function mergeIn(n,items){let ch=false;for(const i of items||[]){const o=boards[n].get(i.id);if(!o||(i.u||0)>(o.u||0)){boards[n].set(i.id,i);ch=true}}return ch}
 let failed=0;
+/* Boards made on this device under another address, or in the first version of the app, are offered here.
+   The old copies are only read, never changed or removed. */
+const DEMO='6tjvs1nnujwdca0s2jn5';
+function lost(){const out=[],seen=new Set(PL.flatMap(n=>[...boards[n].keys()]));let ks=[];try{ks=Object.keys(localStorage)}catch(e){}
+ for(const k of ks){const m=/^tb[23]\.([a-z0-9]{12,40})\.(p1|p2|ava|ninja)$/.exec(k);if(!m||m[1]==DEMO||k==K(m[2]))continue;
+  const n={ninja:'p1',ava:'p2'}[m[2]]||m[2];let l=[];try{l=JSON.parse(LS.g(k,'[]'))}catch(e){}
+  for(const i of Array.isArray(l)?l:[])if(i&&i.id&&!i.d&&['img','note','sw','look'].includes(i.type)&&!META[i.id]&&!seen.has(i.id)){seen.add(i.id);out.push([n,i])}}
+ return out}
+let found=VW?[]:lost();
+function bringBack(){for(const [n,i] of found){boards[n].set(i.id,Object.assign({},i,{u:Date.now()}));dirty[n]=true}for(const n of PL)persist(n);const c=found.length;found=[];push().then(()=>{if(!failed)toast(`${c} added and saved`)});syncBar();render()}
+/* stays on screen until the work has really reached the server, so nobody closes the page with unsaved pictures */
+function syncBar(){const e=$('sync'),n=PL.reduce((s,p)=>s+live(p).length,0),t=failed?'Not saved yet. Keep this page open, it tries again by itself.':fresh&&!n?'This is a new, empty board. Already have one? Open the link you were sent.':'';e.hidden=!t&&!found.length;e.textContent=t||(found.length?`Found ${found.length} ${found.length>1?'things':'thing'} from an earlier board on this device.`:'');
+ if(!t&&found.length){const b=document.createElement('button');b.textContent='Add to this board';b.onclick=bringBack;e.append(b)}}
 async function push(){if(VW)return;for(const n of PL){if(!dirty[n])continue;dirty[n]=false;
  try{const r=await fetch('/api/state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:B,n,items:[...boards[n].values()]})});
-  if(!r.ok)throw 0;failed=0;if(mergeIn(n,(await r.json()).items)&&!busy)render();persist(n)}
- catch(e){dirty[n]=true;persist(n);if(++failed==3)toast('Offline. Your work is safe on this device.')}}}
+  if(!r.ok)throw 0;if(failed){failed=0;toast('Saved')}syncBar();if(mergeIn(n,(await r.json()).items)&&!busy)render();persist(n)}
+ catch(e){dirty[n]=true;persist(n);failed++;syncBar()}}}
+const checked={}; // once per page load: whatever this device has and the server lacks is sent, even with no unsaved mark
 async function pull(){if(VW)return;if(busy||document.hidden)return;if(dirty.p1||dirty.p2)await push();let ch=false;
- for(const n of PL){if(dirty[n])continue;try{const r=await fetch('/api/state?b='+B+'&n='+n);if(r.ok&&mergeIn(n,(await r.json()).items)){persist(n);ch=true}}catch(e){}}
+ for(const n of PL){if(dirty[n])continue;try{const r=await fetch('/api/state?b='+B+'&n='+n);if(!r.ok)continue;const s=(await r.json()).items;
+  if(!checked[n]){checked[n]=true;const h=new Set((s||[]).map(i=>i.id));if([...boards[n].values()].some(i=>!i.d&&!h.has(i.id))){dirty[n]=true;persist(n)}}
+  if(mergeIn(n,s)){persist(n);ch=true}}catch(e){}}
+ if(dirty.p1||dirty.p2)await push();
  if(ch&&!busy)render(true)}
 setInterval(pull,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else pull()});
 
@@ -396,4 +414,5 @@ function wallLay(w,W,force){const cols=W.map(w=>({w,h:0,t:[]}));
  for(const t of w.t){const ar=+t.dataset.ar||.75,c=cols.reduce((a,b)=>b.h+b.w*.5<a.h+a.w*.5-1e-6?b:a);c.t.push([t,c.w/ar]);c.h+=c.w/ar}
  const used=cols.filter(c=>c.t.length),sum=used.reduce((s,c)=>s+c.w,0),H=used.reduce((s,c)=>s+c.h*c.w,0)/sum;
  w.el.style.aspectRatio=force||`${sum} / ${H}`;w.el.replaceChildren(...used.map(c=>{const d=document.createElement('div');d.className='vc';d.style.flex=`${c.w} 1 0`;for(const [t,h] of c.t){t.style.flex=`${h*100} 1 0`;d.append(t)}return d}));return `${sum} / ${H}`}
-if(VW)viewPage();else{render();pull()}
+addEventListener('beforeunload',e=>{if(!VW&&failed)e.preventDefault()});
+if(VW)viewPage();else{render();syncBar();pull()}
