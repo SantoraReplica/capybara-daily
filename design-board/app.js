@@ -13,7 +13,7 @@ const boards={p1:new Map(),p2:new Map()},dirty={p1:false,p2:false},view={p1:{x:2
 if(!VW)for(const n of PL){try{JSON.parse(LS.g(K(n),'[]')).forEach(i=>boards[n].set(i.id,i));Object.assign(view[n],JSON.parse(LS.g(K(n)+'.v','{}')))}catch(e){}
  if(LS.g(K(n)+'.dirty','')=='1')dirty[n]=true}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const META={me:1,av:1,fit:1,name:1,cm:1,sent:1,msg:1,about:1,fam:1};
+const META={me:1,av:1,fit:1,name:1,cm:1,sent:1,msg:1,about:1,fam:1,refs:1};
 const live=(n=cur)=>[...boards[n].values()].filter(i=>!i.d&&!META[i.id]);
 const get=(id,n=cur)=>{const o=boards[n].get(id);return o&&!o.d?o:null};
 const nameOf=n=>(get('name',n)||{}).text||(n=='p1'?'Player 1':'Player 2');
@@ -369,26 +369,25 @@ function save(){const a=document.createElement('a');a.href=sheetU;a.download='de
 async function viewLink(){const b=$('shlk');b.disabled=true;try{await push();const r=await fetch('/api/view',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:B})});if(!r.ok)throw 0;const u=location.origin+'/?v='+(await r.json()).v;
   try{await navigator.clipboard.writeText(u);toast("Elena's link is copied")}catch(e){b.insertAdjacentHTML('afterend',`<input type="text" readonly value="${esc(u)}" aria-label="Elena's link" onfocus="this.select()">`)}}
  catch(e){toast('The link did not work. Try again.')}b.disabled=false}
-/* what turns up in her board, counted from her own picks */
-function taste(n){const w=new Map(),c=new Map(),add=(m,k,v=1)=>k&&m.set(k,(m.get(k)||0)+v),top=(m,k)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,k).map(x=>x[0]),name=(k,t)=>(D.P[k].types.find(x=>x[0]==t)||[])[1];
- for(const i of live(n)){(i.tags||[]).forEach(t=>add(w,t));if(i.type=='sw')add(c,i.c);if(i.type!='look')continue;const {outer:o,top:t,bottom:b,belt:l}=i.cfg;
-  if(o.type!='none'){add(w,name('outer',o.type));add(w,{ankle:'Long layers',hip:'Short jackets'}[o.len]);add(w,{cloud:'Huge sleeves',wide:'Wide sleeves',none:'Sleeveless layers'}[o.sleeve]);if(o.hood!='none')add(w,'Hoods');add(w,o.close=='wrap'?'Wrapped shut':'Worn open');add(c,o.p=='pic'?o.c2:o.c);add(c,o.c2)}
-  if(t.type=='hoodie')add(w,'Hoods');add(c,t.c);add(c,b.c);add(w,name('bottom',b.type));if(b.pocket=='big')add(w,'Big pockets');if(l.type!='none'){add(w,name('belt',l.type));add(c,l.c)}
-  for(const g of [o,t,b])if(g.type!='none'&&g.p!='plain'&&g.p!='pic')add(w,(D.PRINTS.find(x=>x[0]==g.p)||[])[1]+' print')}
- return {words:top(w,9),cols:top(c,7)}}
+/* her palette, counted from her own picks */
+function palette(n){const c=new Map(),add=k=>k&&c.set(k,(c.get(k)||0)+1);
+ for(const i of live(n)){if(i.type=='sw')add(i.c);if(i.type!='look')continue;const {outer:o,top:t,bottom:b,belt:l}=i.cfg;if(o.type!='none'){add(o.p=='pic'?o.c2:o.c);add(o.c2)}add(t.c);add(b.c);if(l.type!='none')add(l.c)}
+ return [...c].sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
 async function viewPage(){document.title='Opening';document.body.className='view';$('top').hidden=true;const el=$('view');el.hidden=false;el.innerHTML='<div class="vw"><p>Opening the boards...</p></div>';let j;
  try{const r=await fetch('/api/view?v='+VW);if(!r.ok)throw 0;j=await r.json()}catch(e){el.innerHTML='<div class="vw"><h1>This link did not open</h1><p>Check your connection and load the page again.</p></div>';return}
- for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}document.title=PL.map(nameOf).join(' and ');viewDraw();
- el.onclick=e=>{const b=e.target.closest('[data-w]');if(b)$('v-'+b.dataset.w).scrollIntoView({behavior:'smooth'})}}
-/* everything on a board is open on the page, loved things first */
-function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1;
- const item=(n,i)=>{if(i.type=='note')return `<figure class="vn"><p>${esc(i.text)}</p></figure>`;const name=i.type=='look'?i.name:i.t,more=[i.rt==1?'Loves this':i.rt==2?'Maybe':'',(i.tags||[]).join(', ').toLowerCase()].filter(Boolean).join(', '),shop=/^https:\/\/www\.bestplan-noplan\.com\//.test(i.ref||'');
-  return `<figure>${i.type=='look'?`<div class="vk">${D.draw(i.av||avOf(n),i.cfg,{label:i.name})}</div>`:`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`}${name||more||shop?`<figcaption>${name?`<b>${esc(name)}</b>`:''}${more?`<span>${esc(more)}</span>`:''}${shop?`<a href="${esc(i.ref)}" target="_blank" rel="noopener">From your shop</a>`:''}</figcaption>`:''}</figure>`};
- const sec=n=>{const l=live(n).filter(i=>i.type!='sw').sort((a,b)=>order(a)-order(b)),me=get('me',n),ab=get('about',n)||{},msg=(get('msg',n)||{}).text,ts=taste(n),q=ASK.filter(([k])=>ab[k]);
-  return `<section id="v-${n}"><div class="va"><h2>${esc(nameOf(n))}</h2>${cmOf(n)?`<p class="vcm">${cmOf(n)} cm</p>`:''}${me?`<img src="${esc(me.src)}" alt="${esc(nameOf(n))}">`:''}${msg?`<p class="vq">\u201c${esc(msg)}\u201d</p>`:''}
-  <dl>${q.map(([k,t])=>`<dt>${t}</dt><dd>${esc(ab[k])}</dd>`).join('')}${ts.words.length?`<dt>Picks so far</dt><dd>${esc(ts.words.map((t,k)=>k?t.toLowerCase():t).join(', '))}</dd>`:''}${ts.cols.length?`<dt>Colours</dt><dd class="vc">${ts.cols.map(c=>`<i style="background:${esc(c)}" title="${esc((D.COLORS.find(x=>x[0]==c)||[,c])[1])}"></i>`).join('')}</dd>`:''}</dl></div>
-  <div class="bv${l.length<2?' one':''}">${l.map(i=>item(n,i)).join('')||'<p>Nothing here yet.</p>'}</div></section>`};
- $('view').innerHTML=`<div class="vw"><header><h1>${PL.map(n=>esc(nameOf(n))).join(' and ')}</h1><nav>${PL.map(n=>`<button data-w="${n}">${esc(nameOf(n))}</button>`).join('')}</nav></header>
- ${fam.text?`<p class="vf">${esc(fam.text)}</p>`:''}${PL.map(sec).join('')}</div>`;
- $('view').querySelectorAll('.bv img').forEach(im=>im.onerror=()=>im.closest('figure').remove())}
+ for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}document.title=PL.map(nameOf).join(' and ');viewDraw();}
+/* one composed wall per girl. Her own pictures take the largest places first, reference images hold the rest */
+const SLOTS={p1:8,p2:7};
+function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1,sorted=(n,t)=>live(n).filter(i=>i.type==t).sort((a,b)=>order(a)-order(b));
+ const look=(i,c='')=>`<div class="sk ${c}">${D.draw(i.av||avOf(i.n),i.cfg,{label:i.name})}</div>`,pic=(src,alt,c='')=>`<img class="${c}" src="${esc(src)}" alt="${esc(alt)}">`;
+ const sec=n=>{const own=sorted(n,'img'),looks=sorted(n,'look').map(i=>({...i,n})),notes=sorted(n,'note'),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,me=get('me',n),cols=palette(n),k=SLOTS[n];
+  const wall=Array.from({length:k},(_,x)=>own[x]?pic(own[x].src,own[x].t||'Picture','mb'+x):refs[x]?pic(refs[x],'Reference image','mb'+x):'').join(''),
+  rest=[...own.slice(k).map(i=>pic(i.src,i.t||'Picture')),...looks.slice(1).map(i=>look(i)),me?pic(me.src,nameOf(n)):''].join(''),
+  words=[...(msg?[['',msg]]:[]),...ASK.filter(([a])=>ab[a]).map(([a,t])=>[t,ab[a]]),...notes.map(i=>['',i.text])];
+  return `<section><header><h2>${esc(nameOf(n))}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}</header>
+  <div class="wall ${n}">${wall}${cols.length?`<div class="sw">${cols.map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</div>`:''}${looks[0]?look(looks[0],'sk0'):''}</div>
+  ${rest?`<div class="rest">${rest}</div>`:''}${words.length?`<div class="words">${words.map(([t,x])=>`<p>${t?`<span>${esc(t)}</span>`:''}${esc(x)}</p>`).join('')}</div>`:''}
+  ${refs.length>own.length?`<p class="src">Drawn figure and palette: ${esc(nameOf(n))}. Other pictures: ${own.length?'hers, plus ':''}AI-made references based on her picks${own.length?'':', until she adds her own'}.</p>`:''}</section>`};
+ $('view').innerHTML=`<div class="vw">${fam.text?`<p class="vf">${esc(fam.text)}</p>`:''}${PL.map(sec).join('')}</div>`;
+ $('view').querySelectorAll('img').forEach(im=>im.onerror=()=>im.remove())}
 if(VW)viewPage();else{render();pull()}

@@ -3,7 +3,7 @@
 const {createHash}=require('crypto');
 const {get,put}=require('@vercel/blob');
 const OKB=/^[a-z0-9]{12,40}$/,OKV=/^[a-f0-9]{24}$/,OKP=/^[a-z0-9]{16,40}$/;
-const META=['name','cm','av','msg','about','fam'];
+const META=['name','cm','av','msg','about','fam','refs'];
 async function json(path){
   const r=await get(path,{access:'private',useCache:false});
   if(!r||r.statusCode!==200)return null;
