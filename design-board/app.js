@@ -375,11 +375,11 @@ async function viewPage(){document.title='Opening';document.body.className='view
 /* per girl: name and height, her photo, then her own pictures (when there are any) and the AI-made wall next to each other.
    Moodboard material only: her drawn looks are finished outfits, so they stay on the girls' own board */
 function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1,tile=(ar,c,h)=>`<div class="vt ${c}" data-ar="${ar}">${h}</div>`;
- const sec=n=>{const N=esc(nameOf(n)),me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,l=live(n).filter(i=>i.type=='img'||i.type=='note').sort((a,b)=>order(a)-order(b));
+ const sec=n=>{const N=esc(nameOf(n)),me=get('me',n),refs=(get('refs',n)||{}).list||[],ab=get('about',n)||{},msg=(get('msg',n)||{}).text,bio=(get('refs',n)||{}).bio,l=live(n).filter(i=>i.type=='img'||i.type=='note').sort((a,b)=>order(a)-order(b));
   const own=l.map(i=>i.type=='img'?tile(.75,'oi',`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`):tile(1.3,'on',`<p>${esc(i.text)}</p>`));
   const words=[...(msg?[['',msg]]:[]),...ASK.filter(([a])=>ab[a]).map(([a,t])=>[t,ab[a]])];
   const side=(t,by,c,h)=>`<div class="side"><h3>${t}</h3><p class="by">${by}</p><div class="wall ${c}">${h}</div></div>`;
-  return `<section><header><h2>${N}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}</header><div class="row${me?' has':''}">${me?`<img class="face" src="${esc(me.src)}" alt="${N}">`:''}<div class="pair${own.length?'':' one'}">
+  return `<section><header><h2>${N}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}</header>${bio?`<p class="bio">${esc(bio)}</p>`:''}<div class="row${me?' has':''}">${me?`<img class="face" src="${esc(me.src)}" alt="${N}">`:''}<div class="pair${own.length?'':' one'}">
   ${own.length?side(N+"'s moodboard",'Shared by '+N,'own',own.join('')):''}
   ${refs.length?side(own.length?'AI version':N+"'s moodboard",`Made with AI from ${N}'s picks and comments`,'ref',refs.map(r=>tile(.75,'or',`<img src="${esc(r)}" alt="Reference image">`)).join('')):''}</div></div>
   ${words.length?`<div class="words">${words.map(([t,x])=>`<p>${t?`<span>${esc(t)}</span>`:''}${esc(x)}</p>`).join('')}</div>`:''}</section>`};
