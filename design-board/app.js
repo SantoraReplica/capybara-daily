@@ -2,20 +2,24 @@ const $=i=>document.getElementById(i),D=Doll;
 const url=new URL(location.href);
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>'abcdefghijklmnopqrstuvwxyz012345'[v&31]).join('');
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let B=url.searchParams.get('b')||'';
-if(!/^[a-z0-9]{12,40}$/.test(B)){B=LS.g('tb3.last','')||rnd(20);history.replaceState(null,'','?b='+B)}
-LS.s('tb3.last',B);
+const VW=/^[a-f0-9]{24}$/.test(url.searchParams.get('v')||'')?url.searchParams.get('v'):''; // Elena's read-only view
+let B=VW?'view':url.searchParams.get('b')||'';
+if(!VW&&!/^[a-z0-9]{12,40}$/.test(B)){B=LS.g('tb3.last','')||rnd(20);history.replaceState(null,'','?b='+B)}
+if(!VW)LS.s('tb3.last',B);
 const K=k=>'tb3.'+B+'.'+k,PL=['p1','p2'];
 let cur=LS.g(K('who'),''),scr=LS.g(K('scr'),'board'),slot='outer',sel=null,newId=null,zmax=1,busy=0;
 if(!PL.includes(cur))cur='';if(!['board','design','duo','send'].includes(scr))scr='board';
 const boards={p1:new Map(),p2:new Map()},dirty={p1:false,p2:false},view={p1:{x:20,y:20,z:1},p2:{x:20,y:20,z:1}};
-for(const n of PL){try{JSON.parse(LS.g(K(n),'[]')).forEach(i=>boards[n].set(i.id,i));Object.assign(view[n],JSON.parse(LS.g(K(n)+'.v','{}')))}catch(e){}
+if(!VW)for(const n of PL){try{JSON.parse(LS.g(K(n),'[]')).forEach(i=>boards[n].set(i.id,i));Object.assign(view[n],JSON.parse(LS.g(K(n)+'.v','{}')))}catch(e){}
  if(LS.g(K(n)+'.dirty','')=='1')dirty[n]=true}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const META={me:1,av:1,fit:1,name:1,sent:1,msg:1};
+const META={me:1,av:1,fit:1,name:1,cm:1,sent:1,msg:1};
 const live=(n=cur)=>[...boards[n].values()].filter(i=>!i.d&&!META[i.id]);
 const get=(id,n=cur)=>{const o=boards[n].get(id);return o&&!o.d?o:null};
 const nameOf=n=>(get('name',n)||{}).text||(n=='p1'?'Player 1':'Player 2');
+const cmOf=n=>+(get('cm',n)||{}).v||0;
+const cmTag=n=>cmOf(n)?`<small class="cm">${cmOf(n)} cm</small>`:'';
+const tall=n=>{const a=cmOf('p1'),b=cmOf('p2');return a&&b?Math.max(.8,cmOf(n)/Math.max(a,b)):1}; // side by side they stand at their real height difference
 const other=n=>n=='p1'?'p2':'p1';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const HOT={p1:'#ff5a1f',p2:'#2a55ff'};
@@ -42,15 +46,15 @@ function snd(k){if(mute)return;try{AC=AC||new (window.AudioContext||window.webki
 
 /* ---------- sync ---------- */
 function persist(n){LS.s(K(n),JSON.stringify([...boards[n].values()]));LS.s(K(n)+'.dirty',dirty[n]?'1':'')}
-function touch(n,it){it.u=Date.now();boards[n].set(it.id,it);dirty[n]=true;persist(n);clearTimeout(touch.t);touch.t=setTimeout(push,700);quest()}
+function touch(n,it){if(VW)return;it.u=Date.now();boards[n].set(it.id,it);dirty[n]=true;persist(n);clearTimeout(touch.t);touch.t=setTimeout(push,700);quest()}
 function put(id,o,n=cur){const it=Object.assign({id,type:id},boards[n].get(id)||{},o,{d:0});touch(n,it);return it}
 function mergeIn(n,items){let ch=false;for(const i of items||[]){const o=boards[n].get(i.id);if(!o||(i.u||0)>(o.u||0)){boards[n].set(i.id,i);ch=true}}return ch}
 let failed=0;
-async function push(){for(const n of PL){if(!dirty[n])continue;dirty[n]=false;
+async function push(){if(VW)return;for(const n of PL){if(!dirty[n])continue;dirty[n]=false;
  try{const r=await fetch('/api/state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:B,n,items:[...boards[n].values()]})});
   if(!r.ok)throw 0;failed=0;if(mergeIn(n,(await r.json()).items)&&!busy)render();persist(n)}
  catch(e){dirty[n]=true;persist(n);if(++failed==3)toast('Offline. Your work is safe on this device.')}}}
-async function pull(){if(busy||document.hidden)return;if(dirty.p1||dirty.p2)await push();let ch=false;
+async function pull(){if(VW)return;if(busy||document.hidden)return;if(dirty.p1||dirty.p2)await push();let ch=false;
  for(const n of PL){if(dirty[n])continue;try{const r=await fetch('/api/state?b='+B+'&n='+n);if(r.ok&&mergeIn(n,(await r.json()).items)){persist(n);ch=true}}catch(e){}}
  if(ch&&!busy)render(true)}
 setInterval(pull,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else pull()});
@@ -77,15 +81,16 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if
 const NAV=[['board','素材','Board'],['design','設計','Design'],['duo','二人','Duo'],['send','仕立','Send']];
 function go(s){scr=s;sel=null;LS.s(K('scr'),s);render()}
 function render(soft){
+ if(VW)return;
  if(soft&&document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
  const on=cur?scr:'select';for(const s of ['select','board','design','duo','send'])$(s).hidden=s!=on;
  $('top').hidden=!cur;document.body.className=cur;if(!cur)return drawSelect();
- $('chipn').textContent=nameOf(cur);$('chipf').innerHTML=doll(cur,null,{crop:'face'});
+ $('chipn').innerHTML=esc(nameOf(cur))+cmTag(cur);$('chipf').innerHTML=doll(cur,null,{crop:'face'});
  $('nav').innerHTML=NAV.map(([k,j,l])=>`<button data-go="${k}" class="${scr==k?'on':''}" ${scr==k?'aria-current="page"':''}><i lang="ja" aria-hidden="true">${j}</i>${l}</button>`).join('');
  quest();({board:draw,design:drawDesign,duo:drawDuo,send:drawSend})[scr](soft)}
 $('nav').onclick=e=>{const b=e.target.closest('[data-go]');if(b){snd();go(b.dataset.go)}};
 $('chip').onclick=()=>{cur='';sel=null;render()};
-const side=n=>`${scene(n)}${palm(n)}<span class="d">${doll(n)}</span>${n=='p1'?`<svg class="foam" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="${EDGE}"/></svg>`:''}<b>${esc(nameOf(n))}</b>`;
+const side=n=>`${scene(n)}${palm(n)}<span class="d" style="--t:${tall(n)}">${doll(n)}</span>${n=='p1'?`<svg class="foam" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="${EDGE}"/></svg>`:''}<b>${esc(nameOf(n))}${cmTag(n)}</b>`;
 function drawSelect(){$('select').innerHTML='<h1>Who is designing?</h1>'+PL.map((n,i)=>`<button class="pl ${i?'b':'a'}" data-p="${n}" aria-label="${esc(nameOf(n))}">${side(n)}</button>`).join('');
  $('select').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cur=b.dataset.p;LS.s(K('who'),cur);qd=null;snd('add');render()})}
 
@@ -286,8 +291,8 @@ $('opts').onclick=e=>{const pic=e.target.closest('[data-pic]'),b=e.target.closes
  if(!pic&&!b)return;const f=clone(fitOf(cur)),pc=f[slot];snd();if(pic){const i=get(pic.dataset.pic);pc.p='pic';pc.src=i.src}else pc[b.dataset.k]=b.dataset.v;setFit(f);drawDesign()};
 function optsChar(){const c=avOf(cur),sw=(k,l)=>`<div class="lb">${l}</div><div class="sws">${D.AV[k].map((v,i)=>`<button class="sw1 ${c[k]==i?'on':''}" style="background:${v}" data-av="${k}" data-v="${i}" aria-label="${l} ${i+1}"></button>`).join('')}</div>`,
   ti=(k,l)=>`<div class="lb">${l}</div><div class="tiles" style="margin-top:0">${D.AV[k].map((v,i)=>`<button class="tile ${c[k]==i?'on':''}" data-av="${k}" data-v="${i}">${D.draw(Object.assign({},c,{[k]:i}),D.FIT0,{vb:k=='style'?'70 -4 260 320':k=='extra'?'72 -10 256 256':'92 6 216 216'})}${v}</button>`).join('')}</div>`;
- $('opts').innerHTML=`<h2>You</h2><label for="pname">Player name</label><input type="text" id="pname" maxlength="16" value="${esc((get('name')||{}).text||'')}" placeholder="${esc(nameOf(cur))}">${ti('style','Hair')}${sw('hair','Hair colour')}${sw('eye','Eye colour')}${sw('skin','Skin tone')}${ti('face','Face')}${ti('extra','Extra')}<div class="lb">Shoes</div><div class="chips">${D.AV.shoe.map((v,i)=>`<button class="chip ${(c.shoe||0)==i?'on':''}" data-av="shoe" data-v="${i}">${v}</button>`).join('')}</div><p class="mut" style="margin-top:20px">This is a drawing, not your body. Elena measures the real you at the shop.</p>`;
- $('pname').onchange=e=>{const t=e.target.value.trim();put('name',{text:t});$('chipn').textContent=nameOf(cur);if(!(get('fit')||{}).name)$('hname').textContent=nameOf(cur)};$('pname').onkeydown=e=>{if(e.key=='Enter')e.target.blur()}}
+ $('opts').innerHTML=`<h2>You</h2><label for="pname">Player name</label><input type="text" id="pname" maxlength="16" value="${esc((get('name')||{}).text||'')}" placeholder="${esc(nameOf(cur))}"><label for="pcm">Height in cm</label><input type="text" id="pcm" inputmode="numeric" maxlength="3" value="${cmOf(cur)||''}" placeholder="165">${ti('style','Hair')}${sw('hair','Hair colour')}${sw('eye','Eye colour')}${sw('skin','Skin tone')}${ti('face','Face')}${ti('extra','Extra')}<div class="lb">Shoes</div><div class="chips">${D.AV.shoe.map((v,i)=>`<button class="chip ${(c.shoe||0)==i?'on':''}" data-av="shoe" data-v="${i}">${v}</button>`).join('')}</div><p class="mut" style="margin-top:20px">This is a drawing, not your body. Elena measures the real you at the shop.</p>`;
+ $('pname').onchange=e=>{const t=e.target.value.trim();put('name',{text:t});$('chipn').innerHTML=esc(nameOf(cur))+cmTag(cur);if(!(get('fit')||{}).name)$('hname').textContent=nameOf(cur)};$('pcm').onchange=e=>{const v=parseInt(e.target.value,10);if(v>=90&&v<=220)put('cm',{v});else if(!e.target.value.trim())put('cm',{v:0});else toast('Height in cm, like 165');e.target.value=cmOf(cur)||'';$('chipn').innerHTML=esc(nameOf(cur))+cmTag(cur)};$('pcm').onkeydown=$('pname').onkeydown=e=>{if(e.key=='Enter')e.target.blur()}}
 
 /* ---------- duo ---------- */
 const sameLook=(a,b)=>JSON.stringify(D.spec(a))==JSON.stringify(D.spec(b));
@@ -316,16 +321,16 @@ function drawSend(soft){const all=live().filter(i=>i.rt!=3),me=get('me'),msg=(ge
  <label for="smsg">Tell Elena something</label><textarea id="smsg" rows="2" maxlength="200" placeholder="I want to be able to run in it.">${esc(msg)}</textarea>
  <h2>Your photo</h2><p class="mut">Only if you want Elena to see who she is making it for. It stays on this private board and goes on the sheet only when you tick the box.</p>
  ${me?`<div class="sline"><img src="${esc(me.src)}" alt="Your photo"><label><input type="checkbox" id="mshare" ${me.share?'checked':''}>Put it on the sheet</label><button class="chip" id="mdel">Remove</button></div>`:'<button class="btn dark" id="madd">Add a photo</button>'}
- <h2>Measurements</h2><p>Taken at the shop, never here.</p></div>
- <div id="sheetp"><img id="shimg" alt="Preview of the sheet"><button class="btn hot wide" id="shgo" disabled>Making the sheet...</button></div></div></div>`;
+ <h2>Measurements</h2><p>${cmOf(cur)?`Your height, ${cmOf(cur)} cm, goes on the sheet.`:'Add your height under Design, You.'} The rest is taken at the shop.</p></div>
+ <div id="sheetp"><img id="shimg" alt="Preview of the sheet"><button class="btn hot wide" id="shgo" disabled>Making the sheet...</button><button class="btn dark wide" id="shlk">Copy Elena's link</button><p class="mut">She sees both your sheets and cannot change anything.</p></div></div></div>`;
  $('send').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const i=get(b.dataset.o);i.off=i.off?0:1;touch(cur,i);b.classList.toggle('off',!!i.off);b.setAttribute('aria-pressed',!i.off);b.querySelector('small').textContent=i.off?'Left out':'On the sheet';mkSheet()});
  $('smsg').onchange=e=>{put('msg',{text:e.target.value.trim()});mkSheet()};
  if(me){$('mshare').onchange=e=>{me.share=e.target.checked;touch(cur,me);mkSheet()};$('mdel').onclick=()=>{me.d=1;me.src='';me.share=false;touch(cur,me);render()}}else $('madd').onclick=()=>mef.click();
- $('shgo').onclick=share;mkSheet()}
+ $('shgo').onclick=share;$('shlk').onclick=viewLink;mkSheet()}
 const mef=document.createElement('input');mef.type='file';mef.accept='image/*';
 mef.onchange=async()=>{const f=mef.files[0];mef.value='';if(!f)return;toast('Saving privately...');try{put('me',{src:await upload(await shrink(f,1200)),share:false});render()}catch(e){toast('The photo did not upload. Try again.')}};
 async function dataUri(src){const im=await loadImg(src);if(!im)return null;const s=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{return c.toDataURL('image/jpeg',.85)}catch(e){return null}}
-async function lookImg(i){const f=clone(i.cfg);for(const k in f)if(f[k].p=='pic'){const u=await dataUri(f[k].src);if(u)f[k].src=u;else f[k].p='plain'}return loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(D.draw(i.av||avOf(cur),f,{w:800,h:1672})))}
+async function lookImg(i){const f=clone(i.cfg);for(const k in f)if(f[k].p=='pic'){const u=await dataUri(f[k].src);if(u)f[k].src=u;else f[k].p='plain'}return loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(D.draw(i.av||avOf(cur),f,{w:800,h:1672,form:!!VW})))}
 function lines(x,t,w){const out=[];let l='';for(const s of String(t).split(/\s+/)){const n=l?l+' '+s:s;if(x.measureText(n).width>w&&l){out.push(l);l=s}else l=n}if(l)out.push(l);return out}
 async function mkSheet(){const my=++sheetN,btn=$('shgo');if(btn){btn.disabled=true;btn.textContent='Making the sheet...'}
  const it=picks(),L=it.filter(i=>i.type=='look').sort((a,b)=>(b.rt==1)-(a.rt==1)),I=it.filter(i=>i.type=='img').sort((a,b)=>(b.rt==1)-(a.rt==1)),S=it.filter(i=>i.type=='sw'),N=it.filter(i=>i.type=='note'),me=get('me'),msg=(get('msg')||{}).text;
@@ -334,8 +339,8 @@ async function mkSheet(){const my=++sheetN,btn=$('shgo');if(btn){btn.disabled=tr
  const run=dr=>{let y=0;const T=(t,X,Y,f,col)=>{x.font=f;if(dr){x.fillStyle=col||ink;x.fillText(t,X,Y)}},
    para=(t,X,Y,w,f,lh,col)=>{x.font=f;const ls=lines(x,t,w);ls.forEach((l,k)=>T(l,X,Y+k*lh,f,col));return Y+ls.length*lh},R=(X,Y,w,h,col)=>{if(dr){x.fillStyle=col;x.fillRect(X,Y,w,h)}};
   if(dr){x.fillStyle=hot;x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,150);x.lineTo(0,220);x.fill()}
-  T(nameOf(cur),M,112,'76px '+dp,cur=='p2'?'#fff':ink);x.textAlign='right';T(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),W-M,96,'900 28px '+ss,cur=='p2'?'#fff':ink);x.textAlign='left';y=270;
-  y=para('Ideas for Elena, for hot island days: loose, light, easy to move in. Cut, fit and fabric are your call. Measurements are taken at the shop.',M,y,W-M*2-(mi?300:0),'700 30px '+ss,42)+6;
+  T(nameOf(cur),M,112,'76px '+dp,cur=='p2'?'#fff':ink);if(cmOf(cur)){const w=(x.font='76px '+dp,x.measureText(nameOf(cur)).width);T(cmOf(cur)+' cm',M+w+34,110,'900 46px '+ss,cur=='p2'?'#fff':ink)}x.textAlign='right';T(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),W-M,96,'900 28px '+ss,cur=='p2'?'#fff':ink);x.textAlign='left';y=270;
+  y=para('Ideas for Elena, for hot island days: loose, light, easy to move in. Cut, fit and fabric are your call. '+(cmOf(cur)?'Height is from home, all other measurements are taken at the shop.':'Measurements are taken at the shop.'),M,y,W-M*2-(mi?300:0),'700 30px '+ss,42)+6;
   if(msg)y=para('\u201c'+msg+'\u201d',M,y+22,W-M*2-(mi?300:0),'900 38px '+ss,50)+4;
   if(mi){const h=300,w=Math.min(260,mi.width*h/mi.height);if(dr)cover(x,mi,W-M-w,236,w,h);y=Math.max(y,236+h+20)}
   y+=20;
@@ -349,11 +354,44 @@ async function mkSheet(){const my=++sheetN,btn=$('shgo');if(btn){btn.disabled=tr
     const tg=[i.rt==1?'Love it':'',(i.tags||[]).join(', ')].filter(Boolean).join('. ');if(tg)Y=para(tg,X,Y,cw,'900 25px '+ss,33);if(i.t)Y=para(i.t,X,Y,cw,'500 25px '+ss,33);cs[q]=Y+14});y=Math.max(...cs)}
   return y+30};
  c.width=W;const H=Math.ceil(run(false)),k=Math.min(1,Math.sqrt(15e6/(W*H)),16000/H);c.width=Math.round(W*k);c.height=Math.round(H*k);x.scale(k,k);x.fillStyle='#f3ead6';x.fillRect(0,0,W,H);run(true);
- c.toBlob(b=>{if(my!=sheetN||!b)return;sheetBlob=b;if(sheetU)URL.revokeObjectURL(sheetU);sheetU=URL.createObjectURL(b);if($('shimg'))$('shimg').src=sheetU;const bt=$('shgo');if(bt){bt.disabled=false;bt.textContent=canShare()?'Share the sheet':'Save the sheet'}},'image/jpeg',.88)}
+ return new Promise(ok=>c.toBlob(b=>{if(my!=sheetN||!b)return ok(null);sheetBlob=b;if(sheetU)URL.revokeObjectURL(sheetU);sheetU=URL.createObjectURL(b);if($('shimg'))$('shimg').src=sheetU;const bt=$('shgo');if(bt){bt.disabled=false;bt.textContent=canShare()?'Share the sheet':'Save the sheet'}ok(b)},'image/jpeg',.88))}
 function cover(x,im,X,Y,w,h){const s=Math.max(w/im.width,h/im.height),sw=w/s,sh=h/s;x.drawImage(im,(im.width-sw)/2,(im.height-sh)*.2,sw,sh,X,Y,w,h)}
 const file=()=>new File([sheetBlob||new Blob(['x'])],'design-sheet.jpg',{type:'image/jpeg'});
 const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[file()]}))}catch(e){return false}};
 async function share(){if(!sheetBlob)return;if(canShare()){try{await navigator.share({files:[file()],title:'Design sheet'})}catch(e){if(e.name=='AbortError')return;save()}}else save();put('sent',{at:Date.now()})}
 function save(){const a=document.createElement('a');a.href=sheetU;a.download='design-sheet.jpg';a.click()}
 
-render();pull();
+
+/* ---------- Elena's view: both sheets, read only ---------- */
+async function viewLink(){const b=$('shlk');b.disabled=true;try{await push();const r=await fetch('/api/view',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:B})});if(!r.ok)throw 0;const u=location.origin+'/?v='+(await r.json()).v;
+  try{await navigator.clipboard.writeText(u);toast("Elena's link is copied")}catch(e){b.insertAdjacentHTML('afterend',`<input type="text" readonly value="${esc(u)}" aria-label="Elena's link" onfocus="this.select()">`)}}
+ catch(e){toast('The link did not work. Try again.')}b.disabled=false}
+let vwho='all',vlist=[],vat=0;
+const vmeta=i=>[i.rt==1?'Loves it':i.rt==2?'Maybe':'',(i.tags||[]).length?'Likes: '+i.tags.join(', ').toLowerCase():''].filter(Boolean).join('. ');
+const parts=i=>D.spec(i.cfg).map(s=>`<div class="pt"><i style="background:${s.c}"></i><i style="background:${s.c2}"></i><b>${esc(s.k)}: ${esc(s.n)}</b><span>${esc(s.d)}</span></div>`).join('');
+const vname=i=>i.type=='look'?i.name:i.t||'Picture';
+async function viewPage(){document.title='Designs for Elena';document.body.className='view';$('top').hidden=true;const el=$('view');el.hidden=false;el.innerHTML='<div class="vw"><p>Opening the designs...</p></div>';let j;
+ try{const r=await fetch('/api/view?v='+VW);if(!r.ok)throw 0;j=await r.json()}catch(e){el.innerHTML='<div class="vw"><h1>This link did not open</h1><p>Check your connection and load the page again.</p></div>';return}
+ for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}viewDraw();
+ el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.w){vwho=b.dataset.w;viewDraw();el.scrollTop=0}
+  if(b.dataset.o){vat=vlist.findIndex(x=>x.n==b.dataset.n&&x.i.id==b.dataset.o);viewOpen()}
+  if(b.dataset.sh){b.disabled=true;cur=b.dataset.sh;if(await mkSheet())await share();b.disabled=false}};
+ $('vmove').onclick=e=>{const b=e.target.closest('[data-d]');if(b)viewStep(+b.dataset.d)};
+ $('dView').onkeydown=e=>{if(e.key=='ArrowRight')viewStep(1);if(e.key=='ArrowLeft')viewStep(-1)}}
+function viewStep(d){vat=(vat+d+vlist.length)%vlist.length;viewOpen()}
+function viewDraw(){const show=PL.filter(n=>vwho=='all'||vwho==n);vlist=[];
+ const sec=n=>{const l=live(n).sort((a,b)=>(b.rt==1)-(a.rt==1)),T=t=>l.filter(i=>i.type==t),me=get('me',n),msg=(get('msg',n)||{}).text,lk=T('look'),im=T('img'),sw=T('sw'),no=T('note');[...lk,...im].forEach(i=>vlist.push({n,i}));
+  return `<section><header><h2>${esc(nameOf(n))}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}${l.length?`<button class="vb" data-sh="${n}">Save as one image</button>`:''}</header>
+  ${msg||me?`<div class="vmsg">${me?`<img src="${esc(me.src)}" alt="${esc(nameOf(n))}">`:''}${msg?`<p>\u201c${esc(msg)}\u201d</p>`:''}</div>`:''}
+  ${lk.map(i=>`<article><button class="fg" data-o="${i.id}" data-n="${n}" aria-label="Look closer at ${esc(i.name)}">${D.draw({},i.cfg,{form:1,label:i.name})}</button><div><h3>${esc(i.name)}</h3>${parts(i)}</div></article>`).join('')}
+  ${im.length?`<h4>Pictures</h4><div class="vg">${im.map(i=>`<button data-o="${i.id}" data-n="${n}"><img src="${esc(i.src)}" alt="${esc(vname(i))}" loading="lazy"><span>${esc(vname(i))}<small>${esc(vmeta(i))}</small></span></button>`).join('')}</div>`:''}
+  ${sw.length?`<h4>Colours</h4><div class="vc">${sw.map(i=>`<span><i style="background:${esc(i.c)}"></i>${esc(i.n||i.c)}</span>`).join('')}</div>`:''}
+  ${no.length?`<h4>Notes</h4>${no.map(i=>`<p class="vn">${esc(i.text)}</p>`).join('')}`:''}${l.length?'':'<p>Nothing on this board yet.</p>'}</section>`};
+ const body=show.map(sec).join('');
+ $('view').innerHTML=`<div class="vw"><div class="vt"><h1>Designs for Elena</h1><nav>${[['all','Both'],...PL.map(n=>[n,nameOf(n)])].map(([k,t])=>`<button data-w="${k}" aria-pressed="${vwho==k}">${esc(t)}</button>`).join('')}</nav></div>
+ <p class="vi">Clothes for hot island days: loose, light, easy to move in. These are ideas, so cut, fit and fabric are your call.${PL.some(cmOf)?' Heights are from home. All other measurements are taken at your shop.':''} The page always shows the latest from the boards.</p><div class="${show.length>1?'v2':''}">${body}</div></div>`}
+function viewOpen(){const x=vlist[vat];if(!x)return;const {n,i}=x;$('vh').textContent=vname(i);$('vw1').innerHTML=i.type=='look'?D.draw({},i.cfg,{form:1,label:i.name}):`<img src="${esc(i.src)}" alt="${esc(vname(i))}">`;
+ $('vw2').innerHTML=`<p>${esc(nameOf(n))}${cmOf(n)?`, ${cmOf(n)} cm`:''}</p>`+(i.type=='look'?parts(i):`<p>${esc(vmeta(i))}</p>${/^https:\/\/www\.bestplan-noplan\.com\//.test(i.ref||'')?`<p><a href="${esc(i.ref)}" target="_blank" rel="noopener">See it in your shop</a></p>`:''}`);
+ $('vmove').hidden=vlist.length<2;if(!$('dView').open)$('dView').showModal()}
+if(VW)viewPage();else{render();pull()}
