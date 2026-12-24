@@ -55,8 +55,9 @@ let failed=0;
    The old copies are only read, never changed or removed. */
 const DEMO='6tjvs1nnujwdca0s2jn5';
 function lost(){const out=[],seen=new Set(PL.flatMap(n=>[...boards[n].keys()]));let ks=[];try{ks=Object.keys(localStorage)}catch(e){}
- for(const k of ks){const m=/^tb[23]\.([a-z0-9]{12,40})\.(p1|p2|ava|ninja)$/.exec(k);if(!m||m[1]==DEMO||k==K(m[2]))continue;
-  const n={ninja:'p1',ava:'p2'}[m[2]]||m[2];let l=[];try{l=JSON.parse(LS.g(k,'[]'))}catch(e){}
+ for(const k of ks){const m=/^tb[23]\.([a-z0-9]{12,40})\.(p[12]|[a-z]{3,5})$/.exec(k);if(!m||m[1]==DEMO||k==K(m[2]))continue;
+  const n=/^p/.test(m[2])?m[2]:m[2]<'b'?'p2':'p1'; // the first version keyed boards by word, first in the alphabet is p2
+  let l=[];try{l=JSON.parse(LS.g(k,'[]'))}catch(e){}
   for(const i of Array.isArray(l)?l:[])if(i&&i.id&&!i.d&&['img','note','sw','look'].includes(i.type)&&!META[i.id]&&!seen.has(i.id)){seen.add(i.id);out.push([n,i])}}
  return out}
 let found=VW?[]:lost();
