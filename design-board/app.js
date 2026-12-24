@@ -369,9 +369,6 @@ function save(){const a=document.createElement('a');a.href=sheetU;a.download='de
 async function viewLink(){const b=$('shlk');b.disabled=true;try{await push();const r=await fetch('/api/view',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:B})});if(!r.ok)throw 0;const u=location.origin+'/?v='+(await r.json()).v;
   try{await navigator.clipboard.writeText(u);toast("Elena's link is copied")}catch(e){b.insertAdjacentHTML('afterend',`<input type="text" readonly value="${esc(u)}" aria-label="Elena's link" onfocus="this.select()">`)}}
  catch(e){toast('The link did not work. Try again.')}b.disabled=false}
-let vwho='all',vlist=[],vat=0;
-const TINT={p1:'#ffe0cf',p2:'#d9e2ff'};
-const vname=i=>i.type=='look'?i.name:i.t||(i.type=='img'?'Picture':'');
 /* what turns up in her board, counted from her own picks */
 function taste(n){const w=new Map(),c=new Map(),add=(m,k,v=1)=>k&&m.set(k,(m.get(k)||0)+v),top=(m,k)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,k).map(x=>x[0]),name=(k,t)=>(D.P[k].types.find(x=>x[0]==t)||[])[1];
  for(const i of live(n)){(i.tags||[]).forEach(t=>add(w,t));if(i.type=='sw')add(c,i.c);if(i.type!='look')continue;const {outer:o,top:t,bottom:b,belt:l}=i.cfg;
@@ -379,31 +376,19 @@ function taste(n){const w=new Map(),c=new Map(),add=(m,k,v=1)=>k&&m.set(k,(m.get
   if(t.type=='hoodie')add(w,'Hoods');add(c,t.c);add(c,b.c);add(w,name('bottom',b.type));if(b.pocket=='big')add(w,'Big pockets');if(l.type!='none'){add(w,name('belt',l.type));add(c,l.c)}
   for(const g of [o,t,b])if(g.type!='none'&&g.p!='plain'&&g.p!='pic')add(w,(D.PRINTS.find(x=>x[0]==g.p)||[])[1]+' print')}
  return {words:top(w,9),cols:top(c,7)}}
-async function viewPage(){document.title='Meet the girls';document.body.className='view';$('top').hidden=true;const el=$('view');el.hidden=false;el.innerHTML='<div class="vw"><p>Opening the boards...</p></div>';let j;
+async function viewPage(){document.title='Opening';document.body.className='view';$('top').hidden=true;const el=$('view');el.hidden=false;el.innerHTML='<div class="vw"><p>Opening the boards...</p></div>';let j;
  try{const r=await fetch('/api/view?v='+VW);if(!r.ok)throw 0;j=await r.json()}catch(e){el.innerHTML='<div class="vw"><h1>This link did not open</h1><p>Check your connection and load the page again.</p></div>';return}
- for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}document.title='Meet '+PL.map(nameOf).join(' and ');viewDraw();
- addEventListener('resize',()=>PL.forEach(viewFit));
- el.onclick=e=>{const b=e.target.closest('[data-w]'),t=e.target.closest('.bv .it');
-  if(b){vwho=b.dataset.w;viewDraw();el.scrollTop=0}
-  if(t){vat=vlist.findIndex(x=>x.i.id==t.dataset.id);if(vat>=0)viewOpen()}};
- el.onkeydown=e=>{const t=e.target.closest('.bv .it');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();t.click()}};
- $('vmove').onclick=e=>{const b=e.target.closest('[data-d]');if(b)viewStep(+b.dataset.d)};
- $('dView').onkeydown=e=>{if(e.key=='ArrowRight')viewStep(1);if(e.key=='ArrowLeft')viewStep(-1)}}
-function viewStep(d){vat=(vat+d+vlist.length)%vlist.length;viewOpen()}
-function viewDraw(){const show=PL.filter(n=>vwho=='all'||vwho==n),fam=get('fam','p1')||{};vlist=[];
- const sec=n=>{const l=live(n),me=get('me',n),ab=get('about',n)||{},msg=(get('msg',n)||{}).text,ts=taste(n),q=ASK.filter(([k])=>ab[k]);l.filter(i=>i.type=='look'||i.type=='img').forEach(i=>vlist.push({n,i}));
-  return `<section style="--hot:${HOT[n]};--on:${n=='p1'?'#0b0d17':'#fff'};--tint:${TINT[n]}"><div class="vp"><h2>${esc(nameOf(n))}</h2>${cmOf(n)?`<span>${cmOf(n)} cm</span>`:''}</div>
-  <div class="vb2"><div class="va">${me?`<img src="${esc(me.src)}" alt="${esc(nameOf(n))}">`:''}${msg?`<p class="vq">\u201c${esc(msg)}\u201d</p>`:''}${q.map(([k,t])=>`<h4>${t}</h4><p class="vq">${esc(ab[k])}</p>`).join('')}
-  ${ts.words.length?`<h4>In what she has picked so far</h4><ul>${ts.words.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${ts.cols.length?`<h4>Her colours so far</h4><div class="vc">${ts.cols.map(c=>`<i style="background:${esc(c)}" title="${esc((D.COLORS.find(x=>x[0]==c)||[,c])[1])}"></i>`).join('')}</div>`:''}</div>
-  <div><h4>Her board</h4><div class="bv" data-n="${n}">${l.length?'<div class="bw"></div>':'<p>Nothing here yet.</p>'}</div>${l.length?`<p class="vs3">${l.length<4?'She has just started, and this fills up as she adds things. ':''}Tap anything to look closer. Outfits she put together are her playing with ideas, not a design to copy.</p>`:''}</div></div></section>`};
- $('view').innerHTML=`<div class="vw"><div class="vt"><h1>Meet ${PL.map(n=>esc(nameOf(n))).join(' and ')}</h1><nav>${[['all','Both'],...PL.map(n=>[n,nameOf(n)])].map(([k,t])=>`<button data-w="${k}" aria-pressed="${vwho==k}">${esc(t)}</button>`).join('')}</nav></div>
- <div class="vi">${fam.text?`<p class="vf">${esc(fam.text)}</p>`:''}${(fam.know||[]).length?`<div><h4>Good to know</h4><ul>${fam.know.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}</div>${show.map(sec).join('')}</div>`;
- for(const n of show){const w=$('view').querySelector(`.bv[data-n=${n}] .bw`);if(!w)continue;const was=cur;cur=n;live(n).sort((a,b)=>(a.z||0)-(b.z||0)).forEach(i=>{const e=elFor(i);if(i.type=='look'||i.type=='img'){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label','Look closer at '+vname(i))}w.appendChild(e)});cur=was;
-  w.querySelectorAll('img').forEach(im=>{im.onload=()=>viewFit(n);im.onerror=()=>{im.closest('.it').remove();viewFit(n)}});viewFit(n)}}
-/* her own arrangement, scaled to fit the frame */
-function viewFit(n){const f=$('view').querySelector(`.bv[data-n=${n}]`),w=f&&f.firstElementChild,k=w?[...w.children]:[];if(!k.length)return;const R=k.map(e=>{const a=parseFloat(e.style.transform.slice(7))*Math.PI/180||0,W=e.offsetWidth,H=e.offsetHeight,bw=Math.abs(W*Math.cos(a))+Math.abs(H*Math.sin(a)),bh=Math.abs(W*Math.sin(a))+Math.abs(H*Math.cos(a)),cx=e.offsetLeft+W/2,cy=e.offsetTop+H/2;return [cx-bw/2,cy-bh/2,cx+bw/2,cy+bh/2]}),
- x=Math.min(...R.map(r=>r[0])),y=Math.min(...R.map(r=>r[1])),X=Math.max(...R.map(r=>r[2])),Y=Math.max(...R.map(r=>r[3])),W=f.clientWidth,H=f.clientHeight,z=Math.min(1.7,(W-48)/(X-x),(H-48)/(Y-y));w.style.transform=`translate(${(W-(X-x)*z)/2-x*z}px,${(H-(Y-y)*z)/2-y*z}px) scale(${z})`}
-function viewOpen(){const x=vlist[vat];if(!x)return;const {n,i}=x;$('vh').textContent=vname(i);$('vw1').innerHTML=i.type=='look'?D.draw(i.av||avOf(n),i.cfg,{label:i.name}):`<img src="${esc(i.src)}" alt="${esc(vname(i))}">`;
- $('vw2').innerHTML=`<p><b>${esc(nameOf(n))}</b>${i.rt==1?' loves this':i.rt==2?' says maybe':''}</p>`+((i.tags||[]).length?`<p>What she likes: ${esc(i.tags.join(', ').toLowerCase())}</p>`:'')+(i.type=='look'?'<p>She put this together herself. It shows her mood, and the design is yours.</p>':'')+(/^https:\/\/www\.bestplan-noplan\.com\//.test(i.ref||'')?`<p><a href="${esc(i.ref)}" target="_blank" rel="noopener">One of yours, see it in your shop</a></p>`:'');
- $('vmove').hidden=vlist.length<2;if(!$('dView').open)$('dView').showModal()}
+ for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}document.title=PL.map(nameOf).join(' and ');viewDraw();
+ el.onclick=e=>{const b=e.target.closest('[data-w]');if(b)$('v-'+b.dataset.w).scrollIntoView({behavior:'smooth'})}}
+/* everything on a board is open on the page, loved things first */
+function viewDraw(){const fam=get('fam','p1')||{},order=i=>i.rt==1?0:i.rt==2?2:1;
+ const item=(n,i)=>{if(i.type=='note')return `<figure class="vn"><p>${esc(i.text)}</p></figure>`;const name=i.type=='look'?i.name:i.t,more=[i.rt==1?'Loves this':i.rt==2?'Maybe':'',(i.tags||[]).join(', ').toLowerCase()].filter(Boolean).join(', '),shop=/^https:\/\/www\.bestplan-noplan\.com\//.test(i.ref||'');
+  return `<figure>${i.type=='look'?`<div class="vk">${D.draw(i.av||avOf(n),i.cfg,{label:i.name})}</div>`:`<img src="${esc(i.src)}" alt="${esc(i.t||'Picture')}">`}${name||more||shop?`<figcaption>${name?`<b>${esc(name)}</b>`:''}${more?`<span>${esc(more)}</span>`:''}${shop?`<a href="${esc(i.ref)}" target="_blank" rel="noopener">From your shop</a>`:''}</figcaption>`:''}</figure>`};
+ const sec=n=>{const l=live(n).filter(i=>i.type!='sw').sort((a,b)=>order(a)-order(b)),me=get('me',n),ab=get('about',n)||{},msg=(get('msg',n)||{}).text,ts=taste(n),q=ASK.filter(([k])=>ab[k]);
+  return `<section id="v-${n}"><div class="va"><h2>${esc(nameOf(n))}</h2>${cmOf(n)?`<p class="vcm">${cmOf(n)} cm</p>`:''}${me?`<img src="${esc(me.src)}" alt="${esc(nameOf(n))}">`:''}${msg?`<p class="vq">\u201c${esc(msg)}\u201d</p>`:''}
+  <dl>${q.map(([k,t])=>`<dt>${t}</dt><dd>${esc(ab[k])}</dd>`).join('')}${ts.words.length?`<dt>Picks so far</dt><dd>${esc(ts.words.map((t,k)=>k?t.toLowerCase():t).join(', '))}</dd>`:''}${ts.cols.length?`<dt>Colours</dt><dd class="vc">${ts.cols.map(c=>`<i style="background:${esc(c)}" title="${esc((D.COLORS.find(x=>x[0]==c)||[,c])[1])}"></i>`).join('')}</dd>`:''}</dl></div>
+  <div class="bv${l.length<2?' one':''}">${l.map(i=>item(n,i)).join('')||'<p>Nothing here yet.</p>'}</div></section>`};
+ $('view').innerHTML=`<div class="vw"><header><h1>${PL.map(n=>esc(nameOf(n))).join(' and ')}</h1><nav>${PL.map(n=>`<button data-w="${n}">${esc(nameOf(n))}</button>`).join('')}</nav></header>
+ ${fam.text?`<p class="vf">${esc(fam.text)}</p>`:''}${PL.map(sec).join('')}</div>`;
+ $('view').querySelectorAll('.bv img').forEach(im=>im.onerror=()=>im.closest('figure').remove())}
 if(VW)viewPage();else{render();pull()}

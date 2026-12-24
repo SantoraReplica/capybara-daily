@@ -177,27 +177,26 @@ dialog h3{font-size:20px;margin:24px 0 4px}
  .sgrid{grid-template-columns:1fr}#sheetp{position:static}.tiles{grid-template-columns:repeat(4,1fr)}.tile{font-size:12.5px}.tile svg{height:66px}
  .cards{grid-template-columns:1fr 1fr}.cd .p{height:200px}.vs{height:44vh}.dk{margin-left:4px}.lookd{grid-template-columns:130px 1fr}.lookd #lkd{height:260px}#pickb img,#pickb .pv{height:38vh}
 }
-/* Elena's page: light and calm, the energy comes from the girls */
-body.view{background:#faf6ee;color:#1c1b19;--line:#d8cfbe;--soft:#efe8da;--quiet:#5d574c}
-body.view #stage>section{inset:0}body.view :focus-visible{outline-color:#1c1b19}
-.vw{max-width:1320px;margin:0 auto;padding:0 28px 90px}
-.vt{position:sticky;top:0;z-index:3;background:#faf6ee;display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding:max(16px,env(safe-area-inset-top)) 0 14px}
-.vt h1{font-size:clamp(22px,2.8vw,34px)}.vt nav{display:flex;gap:6px}
-.vt nav button,.vb{min-height:44px;padding:8px 18px;border-radius:22px;border:1px solid var(--line);font-weight:700;font-size:16px;background:#fff}.vt nav button[aria-pressed=true]{background:#1c1b19;border-color:#1c1b19;color:#fff}
-.vw h4{font:900 16px/1.3 var(--sans);margin:26px 0 8px}
-.vi{display:grid;grid-template-columns:1.15fr 1fr;gap:20px 56px;align-items:start;margin:14px 0 40px}.vf{font-size:clamp(21px,2.2vw,28px);font-weight:700;line-height:1.35;margin:0}.vi h4{margin-top:0}.vi ul{margin:0;padding-left:20px;font-size:17px}.vi li{margin-bottom:5px}
-.vw section{margin-bottom:64px}
-.vp{position:relative;overflow:hidden;background:var(--hot);color:var(--on);border-radius:44px 12px 0 0;padding:20px 30px 18px;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}.vp:after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#0b0d17 34%,transparent 36%) 0 0/12px 12px;-webkit-mask:linear-gradient(270deg,#000,transparent 55%);mask:linear-gradient(270deg,#000,transparent 55%);opacity:.3}
-.vp h2{font-size:clamp(44px,7vw,92px);line-height:1}.vp span{font-weight:900;font-size:clamp(20px,2.4vw,30px)}
-.vb2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px}
-.va img{width:100%;max-height:380px;object-fit:cover;margin-top:26px;border-radius:8px}.vq{font-size:21px;font-weight:700;line-height:1.35;margin:0 0 6px}.va .vq:first-child{margin-top:24px}
-.va ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.va li{background:var(--tint);padding:8px 15px;border-radius:18px 6px 18px 6px;font-weight:700;font-size:17px}
-.vc{display:flex;flex-wrap:wrap;gap:8px}.vc i{width:56px;height:56px;border-radius:18px 6px 18px 6px;box-shadow:inset 0 0 0 1px #0003}
-.bv{position:relative;height:min(62vh,600px);background:var(--tint);border-radius:0 0 44px 12px;overflow:hidden}.bv>p{padding:24px}.bw{position:absolute;left:0;top:0;transform-origin:0 0}
-.bv .it{cursor:pointer;touch-action:auto;border-color:#fff;box-shadow:0 3px 12px #0002}.bv .it img{border-color:#fff}.bv .it.note,.bv .it.swc{cursor:default}.bv .it.note{background:#fff}
-.vs3{color:var(--quiet);font-size:15px}
-.view dialog{background:#faf6ee;color:#1c1b19;border:0;border-radius:10px;width:min(94vw,1000px)}.view .x{background:none;font-weight:500}
-.vz{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:center;font-size:17px}#vw1{display:flex;justify-content:center;background:var(--soft);border-radius:8px;height:66vh}#vw1 svg,#vw1 img{height:100%;max-width:100%;object-fit:contain;padding:10px}#vw2 a{color:inherit;font-weight:700}
-#vmove{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-@media(max-width:760px){.vw{padding:0 16px 70px}.vi,.vb2,.vz{grid-template-columns:1fr}.vb2{gap:0}.vp{padding:16px 20px;border-radius:34px 10px 0 0}#vw1{height:50vh}.bv{height:56vh}.vt nav button{padding:8px 15px}}
+/* Elena's page: plain white, the boards are the only colour */
+body.view{background:#fff;color:#1a1a1a;--line:#e4e4e2;--soft:#f6f6f5;--quiet:#666}
+body.view #stage>section{inset:0}body.view :focus-visible{outline-color:#1a1a1a}
+.view h1,.view h2{font-family:var(--sans);font-weight:700}
+.vw{max-width:1240px;margin:0 auto;padding:0 40px 96px}
+.vw header{position:sticky;top:0;z-index:3;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:4px 24px;flex-wrap:wrap;padding:max(20px,env(safe-area-inset-top)) 0 12px}
+.vw h1{font-size:22px}.vw nav{display:flex;gap:20px}
+.vw nav button{min-height:44px;font-size:16px;font-weight:500;color:var(--quiet);background:none;border-bottom:2px solid transparent}.vw nav button:hover{color:#1a1a1a}
+.vf{font-size:clamp(19px,1.8vw,23px);line-height:1.55;max-width:34em;margin:36px 0 56px;white-space:pre-line}
+.vw section{scroll-margin-top:76px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:48px;border-top:1px solid var(--line);padding:36px 0 56px}
+.va h2{font-size:38px;line-height:1.1}.vcm{color:var(--quiet);font-size:18px;margin:6px 0 0}
+.va img{width:100%;max-height:340px;object-fit:cover;margin-top:24px}.vq{font-size:19px;margin:24px 0 0}
+.va dl{margin:28px 0 0}.va dt{color:var(--quiet);font-size:15px}.va dd{margin:3px 0 22px;font-size:17px;line-height:1.5}
+.vc{display:flex;flex-wrap:wrap;gap:8px;padding-top:5px}.vc i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+.va{position:sticky;top:96px;align-self:start}
+.bv{columns:2;column-gap:28px}.bv.one{columns:1}.bv>p{margin:0;color:var(--quiet)}
+.bv figure{margin:0 0 36px;break-inside:avoid}.bv img{display:block;width:100%;background:var(--soft)}.bv.one img{max-height:86vh;object-fit:contain}
+.vk{background:var(--soft);display:flex;justify-content:center;padding:28px}.vk svg{display:block;width:100%;max-height:80vh}
+.bv figcaption{display:flex;flex-wrap:wrap;gap:2px 14px;padding-top:10px;font-size:16px}.bv figcaption b{font-weight:700}.bv figcaption span,.bv figcaption a{color:var(--quiet)}
+.vn{background:var(--soft);padding:24px}.vn p{margin:0;font-size:19px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:1000px){.vw section{grid-template-columns:minmax(0,1fr);gap:8px;padding:28px 0 24px}.va{position:static}}
+@media(max-width:760px){.vw{padding:0 20px 64px}.vf{margin:20px 0 36px}.bv{columns:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
