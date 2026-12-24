@@ -369,10 +369,6 @@ function save(){const a=document.createElement('a');a.href=sheetU;a.download='de
 async function viewLink(){const b=$('shlk');b.disabled=true;try{await push();const r=await fetch('/api/view',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:B})});if(!r.ok)throw 0;const u=location.origin+'/?v='+(await r.json()).v;
   try{await navigator.clipboard.writeText(u);toast("Elena's link is copied")}catch(e){b.insertAdjacentHTML('afterend',`<input type="text" readonly value="${esc(u)}" aria-label="Elena's link" onfocus="this.select()">`)}}
  catch(e){toast('The link did not work. Try again.')}b.disabled=false}
-/* her palette, counted from her own picks */
-function palette(n){const c=new Map(),add=k=>k&&c.set(k,(c.get(k)||0)+1);
- for(const i of live(n)){if(i.type=='sw')add(i.c);if(i.type!='look')continue;const {outer:o,top:t,bottom:b,belt:l}=i.cfg;if(o.type!='none'){add(o.p=='pic'?o.c2:o.c);add(o.c2)}add(t.c);add(b.c);if(l.type!='none')add(l.c)}
- return [...c].sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
 async function viewPage(){document.title='Opening';document.body.className='view';$('top').hidden=true;const el=$('view');el.hidden=false;el.innerHTML='<div class="vw"><p>Opening the boards...</p></div>';let j;
  try{const r=await fetch('/api/view?v='+VW);if(!r.ok)throw 0;j=await r.json()}catch(e){el.innerHTML='<div class="vw"><h1>This link did not open</h1><p>Check your connection and load the page again.</p></div>';return}
  for(const n of PL){boards[n].clear();(j[n]||[]).forEach(i=>boards[n].set(i.id,i))}document.title=PL.map(nameOf).join(' and ');viewDraw();}
